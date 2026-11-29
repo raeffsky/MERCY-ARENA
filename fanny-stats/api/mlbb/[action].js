@@ -94,8 +94,10 @@ module.exports = async function handler(req, res) {
     if (!token) return send(res, 401, { error: "Сначала привяжи игровой аккаунт." });
     if (action === "profile") {
       if (req.method !== "GET") return send(res, 405, { error: "Method not allowed" });
-      const { role_id, zone_id } = ids(req);
-      const data = await upstream("/user/info", { method: "POST", token, body: { role_id, zone_id } });
+      // Rone Arena documents /user/info as GET with the JWT only.
+      // Game ID and Server ID are retained locally for the account link, not sent here.
+      ids(req);
+      const data = await upstream("/user/info", { token });
       return send(res, 200, { profile: unwrap(data) });
     }
 

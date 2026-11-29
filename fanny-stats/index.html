@@ -417,8 +417,8 @@ window.addEventListener('appinstalled', () => { installButton.style.display = 'n
   if(direct!==null)return direct<=1?direct*100:direct;
   return games>0&&wins!==null?wins/games*100:null;
  };
- const heroName=h=>String(h?.name||h?.hero_name||h?.hero||h?.name_en||'').toLowerCase();
- const isFanny=h=>Number(h?.hero_id??h?.heroid??h?.id)===17||heroName(h)==='fanny';
+ const heroName=h=>String(h?.name||h?.hero_name||h?.hero||h?.name_en||h?.hid_e?.n||h?.hid_e?.name||'').toLowerCase();
+ const isFanny=h=>Number(h?.hero_id??h?.heroid??h?.hid??h?.id)===17||heroName(h)==='fanny';
  const pickStats=obj=>{
   const games=number(obj,['tc','total_matches','totalMatches','matches','match_count','games','total_games']);
   const wins=number(obj,['wc','wins','win_count','winCount','total_wins']);
