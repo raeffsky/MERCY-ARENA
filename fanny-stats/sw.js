@@ -1,5 +1,5 @@
-const CACHE = 'fanny-journal-v10';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-512.png'];
+const CACHE = 'fanny-journal-v11';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -19,9 +19,14 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const request = event.request;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
 
-  const isPage = request.mode === 'navigate' || new URL(request.url).pathname.endsWith('/index.html');
+  // Authenticated API responses must never enter the offline cache.
+  if (url.pathname.startsWith('/api/')) return;
+
+  const isPage = request.mode === 'navigate' || url.pathname.endsWith('/index.html');
   if (isPage) {
     event.respondWith(
       fetch(request)
