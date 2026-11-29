@@ -101,20 +101,15 @@ module.exports = async function handler(req, res) {
 
     if (action === "stats") {
       if (req.method !== "GET") return send(res, 405, { error: "Method not allowed" });
-      const sid = String(req.query.sid || "");
-      const qs = sid ? "?sid=" + encodeURIComponent(sid) : "";
-      const [career, season, seasonStats, heroes] = await Promise.all([
+      const [career, season, heroes] = await Promise.all([
         upstream("/user/stats", { token }),
         upstream("/user/season", { token }),
-        sid ? upstream("/user/stats" + qs, { token }).catch(() => null) : Promise.resolve(null),
-        upstream("/user/heroes/frequent" + (sid ? qs : "?limit=100"), { token })
+        upstream("/user/heroes/frequent?limit=100", { token })
       ]);
       return send(res, 200, {
         career: unwrap(career),
         seasons: unwrap(season),
-        seasonStats: unwrap(seasonStats),
-        heroes: unwrap(heroes),
-        requestedSeason: sid || null
+        heroes: unwrap(heroes)
       });
     }
 
