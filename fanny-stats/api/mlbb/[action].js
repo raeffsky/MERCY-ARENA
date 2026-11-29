@@ -101,15 +101,23 @@ module.exports = async function handler(req, res) {
 
     if (action === "stats") {
       if (req.method !== "GET") return send(res, 405, { error: "Method not allowed" });
-      const [career, season, heroes] = await Promise.all([
+      // Keep profile sync resilient: optional endpoints must not block career stats.
+      const [careerResult, heroesResult] = await Promise.allSettled([
         upstream("/user/stats", { token }),
-        upstream("/user/season", { token }),
         upstream("/user/heroes/frequent?limit=100", { token })
       ]);
+      if (careerResult.status === "rejected") {
+        const error = careerResult.reason || new Error("Не удалось получить общую статистику.");
+        error.status = Number(error.status) || 502;
+        throw error;
+      }
       return send(res, 200, {
-        career: unwrap(career),
-        seasons: unwrap(season),
-        heroes: unwrap(heroes)
+        career: unwrap(careerResult.value),
+        heroes: heroesResult.status === "fulfilled" ? unwrap(heroesResult.value) : null,
+        partial: heroesResult.status === "rejected",
+        optionalError: heroesResult.status === "rejected"
+          ? "Отдельная статистика героев временно недоступна."
+          : null
       });
     }
 
