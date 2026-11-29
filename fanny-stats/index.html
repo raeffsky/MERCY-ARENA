@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icon-512.png" type="image/png">
-<link rel="apple-touch-icon" href="./icon-512.png">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
 <title>FANNY TRAINING</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Orbitron:wght@500;600;700;800&display=swap');
@@ -163,6 +163,27 @@ h1{font-size:clamp(35px,6vw,62px);line-height:1.02;letter-spacing:-2.8px;margin:
 .fs-program-reset{border:1px solid #3c587b;background:#152943;color:#c7e1ff;border-radius:9px;padding:9px 11px;font-size:9px;font-weight:800;cursor:pointer}
 @media(max-width:520px){.fs-program{padding:13px}.fs-drill-body{padding-left:13px}.fs-drill-top{gap:8px}.fs-drill-time{font-size:8px}}
 
+
+/* Automatic MLBB profile sync */
+.stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mlbb-sync{border:1px solid rgba(105,185,255,.2);background:linear-gradient(145deg,rgba(9,20,37,.92),rgba(17,26,52,.88));border-radius:16px;padding:15px}
+.mlbb-sync-top{display:flex;align-items:center;gap:8px;font:700 9px Orbitron,sans-serif;letter-spacing:1.2px;color:#a8c9ec}
+.mlbb-sync-dot{width:7px;height:7px;border-radius:50%;background:#7a8ba5;box-shadow:0 0 10px currentColor}
+.mlbb-sync-top.connected .mlbb-sync-dot{background:#6de4ad;color:#6de4ad}
+.mlbb-sync-source{margin-left:auto;color:#6f8caf;font-size:8px}
+.mlbb-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
+.mlbb-code-row{display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px;margin-top:12px}
+.mlbb-code-row[hidden],.mlbb-account-row[hidden]{display:none}
+.mlbb-code-row .primary-btn{grid-column:auto}
+.mlbb-account-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:13px;border-top:1px solid rgba(135,164,205,.12)}
+.mlbb-account-row b{display:block;font-size:12px}.mlbb-account-row small{display:block;color:#8098b9;font-size:9px;margin-top:4px}
+.mlbb-account-actions{display:flex;gap:7px;flex-wrap:wrap}.mlbb-account-actions .ghost-btn{font-size:9px;padding:9px 10px}
+.mlbb-message{font-size:10px;line-height:1.55;color:#8da5c5;margin-top:12px}
+.mlbb-message.error{color:#ff9eb2}.mlbb-message.success{color:#7ce6b6}
+.legacy-manual-stats{display:none!important}
+@media(max-width:820px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.mlbb-fields{grid-template-columns:1fr}.mlbb-code-row{grid-template-columns:1fr}.mlbb-code-row .primary-btn{grid-column:1}.mlbb-account-row{align-items:flex-start}}
+
 </style>
 </head>
 <body>
@@ -182,6 +203,8 @@ h1{font-size:clamp(35px,6vw,62px);line-height:1.02;letter-spacing:-2.8px;margin:
   <div class="stat-card" style="--glow:#7c71ff33"><div class="stat-label">ОБЩИЙ WIN RATE</div><div class="stat-value" id="oTotalWr">—</div><div class="stat-foot">Твоя общая статистика</div></div>
   <div class="stat-card" style="--glow:#43c9e933"><div class="stat-label">МАТЧИ СЕЗОНА</div><div class="stat-value" id="oSeasonGames">—</div><div class="stat-foot">Текущий сезон</div></div>
   <div class="stat-card" style="--glow:#54e0a533"><div class="stat-label">SEASON WIN RATE</div><div class="stat-value" id="oSeasonWr">—</div><div class="stat-foot">Результат этого сезона</div></div>
+  <div class="stat-card" style="--glow:#a58bff33"><div class="stat-label">МАТЧИ НА ФАННИ</div><div class="stat-value" id="oFannyGames">—</div><div class="stat-foot">За всё время</div></div>
+  <div class="stat-card" style="--glow:#ffcf7833"><div class="stat-label">FANNY WIN RATE</div><div class="stat-value" id="oFannyWr">—</div><div class="stat-foot">Победы на Фанни</div></div>
  </section>
 
 
@@ -213,8 +236,22 @@ h1{font-size:clamp(35px,6vw,62px);line-height:1.02;letter-spacing:-2.8px;margin:
 
  <div class="content-grid">
   <section class="glass reveal delay2">
-   <div class="panel-title"><h3>Обновить показатели</h3><span class="tiny-label">INPUT DATA</span></div>
-   <form id="form" class="form-grid">
+   <div class="panel-title"><h3>Автоматическая синхронизация MLBB</h3><span class="tiny-label">LIVE PROFILE</span></div>
+   <div class="mlbb-sync">
+    <div class="mlbb-sync-top"><span class="mlbb-sync-dot"></span><span id="mlbbSyncStatus">АККАУНТ НЕ ПОДКЛЮЧЁН</span><span class="mlbb-sync-source">MOONTON DATA</span></div>
+    <div class="mlbb-fields">
+     <div class="field"><label for="mlbbRoleId">Game ID</label><input id="mlbbRoleId" inputmode="numeric" autocomplete="off" placeholder="Например, 123456789"></div>
+     <div class="field"><label for="mlbbZoneId">Server ID</label><input id="mlbbZoneId" inputmode="numeric" autocomplete="off" placeholder="Например, 1234"></div>
+    </div>
+    <button class="primary-btn" id="mlbbSendCode" type="button">ПОЛУЧИТЬ КОД В ИГРЕ</button>
+    <div class="mlbb-code-row" id="mlbbCodeRow" hidden>
+     <div class="field"><label for="mlbbCode">Код из внутриигровой почты</label><input id="mlbbCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Введи код"></div>
+     <button class="primary-btn" id="mlbbVerifyCode" type="button">ПОДТВЕРДИТЬ</button>
+    </div>
+    <div class="mlbb-account-row" id="mlbbAccountRow" hidden><div><b id="mlbbAccountName">MLBB ACCOUNT</b><small id="mlbbLastSync">Ожидает синхронизации</small></div><div class="mlbb-account-actions"><button class="ghost-btn" id="mlbbSyncNow" type="button">СИНХРОНИЗИРОВАТЬ</button><button class="ghost-btn" id="mlbbDisconnect" type="button">ОТКЛЮЧИТЬ</button></div></div>
+    <div class="mlbb-message" id="mlbbMessage" role="status">Данные профиля будут загружаться автоматически. История матчей на сайте не отображается.</div>
+   </div>
+   <form id="form" class="form-grid legacy-manual-stats">
     <div class="field"><label for="totalGames">Всего матчей</label><input id="totalGames" type="number" min="0" max="99999" placeholder="112" required></div>
     <div class="field"><label for="totalWr">Общий WR, %</label><input id="totalWr" type="number" min="0" max="100" step=".1" placeholder="31.2" required></div>
     <div class="field"><label for="seasonGames">Матчи за сезон</label><input id="seasonGames" type="number" min="0" max="99999" placeholder="29" required></div>
@@ -347,6 +384,109 @@ installButton.addEventListener('click', async () => {
   installPrompt = null; installButton.style.display = 'none';
 });
 window.addEventListener('appinstalled', () => { installButton.style.display = 'none'; toast('FANNY JOURNAL установлен ✓'); });
+
+
+/* MLBB account link + automatic profile-only statistics */
+(()=>{
+ const $=id=>document.getElementById(id), KEY='fanny-mlbb-linked-profile-v1';
+ if(!$('mlbbSendCode'))return;
+ const saved=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}})();
+ if(saved){$('mlbbRoleId').value=saved.role_id||'';$('mlbbZoneId').value=saved.zone_id||''}
+ const message=(text,kind='')=>{const el=$('mlbbMessage');el.textContent=text;el.className='mlbb-message '+kind};
+ const status=(text,connected=false)=>{$('mlbbSyncStatus').textContent=text;$('mlbbSyncStatus').parentElement.classList.toggle('connected',connected)};
+ const api=async(action,method='GET',data=null)=>{
+  const response=await fetch('/api/mlbb/'+action,{method,credentials:'same-origin',headers:data?{'Content-Type':'application/json'}:{},...(data?{body:JSON.stringify(data)}:{})});
+  const result=await response.json().catch(()=>({error:'Некорректный ответ сервера'}));
+  if(!response.ok)throw new Error(result.error||'Ошибка соединения');
+  return result;
+ };
+ const number=(obj,keys)=>{
+  if(!obj||typeof obj!=='object')return null;
+  for(const key of keys){const v=obj[key];if(v!==undefined&&v!==null&&v!==''&&Number.isFinite(Number(v)))return Number(v)}
+  return null;
+ };
+ const findArray=value=>{
+  if(Array.isArray(value))return value;
+  if(!value||typeof value!=='object')return [];
+  for(const k of ['result','list','items','data','heroes','sids','seasons'])if(Array.isArray(value[k]))return value[k];
+  for(const v of Object.values(value)){if(Array.isArray(v))return v;if(v&&typeof v==='object'){const a=findArray(v);if(a.length)return a}}
+  return [];
+ };
+ const pct=(wins,games,obj)=>{
+  const direct=number(obj,['wr','win_rate','winRate','winrate','win_rate_percent']);
+  if(direct!==null)return direct<=1?direct*100:direct;
+  return games>0&&wins!==null?wins/games*100:null;
+ };
+ const heroName=h=>String(h?.name||h?.hero_name||h?.hero||h?.name_en||'').toLowerCase();
+ const isFanny=h=>Number(h?.hero_id??h?.heroid??h?.id)===17||heroName(h)==='fanny';
+ const pickStats=obj=>{
+  const games=number(obj,['tc','total_matches','totalMatches','matches','match_count','games','total_games']);
+  const wins=number(obj,['wc','wins','win_count','winCount','total_wins']);
+  return {games,wins,wr:pct(wins,games,obj)};
+ };
+ function setFanny(hero){
+  $('oFannyGames').textContent=hero?.games===null||hero?.games===undefined?'—':hero.games.toLocaleString('ru-RU');
+  $('oFannyWr').textContent=hero?.wr===null||hero?.wr===undefined?'—':hero.wr.toFixed(1).replace('.',',')+'%';
+ }
+ function renderAccount(name='MLBB ACCOUNT'){
+  $('mlbbAccountName').textContent=name||'MLBB ACCOUNT';
+  $('mlbbAccountRow').hidden=false;$('mlbbCodeRow').hidden=true;$('mlbbSendCode').hidden=true;
+  $('mlbbRoleId').disabled=true;$('mlbbZoneId').disabled=true;status('АККАУНТ ПОДКЛЮЧЁН',true);
+ }
+ async function sync(){
+  const profile=JSON.parse(localStorage.getItem(KEY)||'{}');
+  if(!profile.role_id||!profile.zone_id)throw new Error('Не найдены Game ID и Server ID.');
+  status('СИНХРОНИЗАЦИЯ…',true);message('Получаем профильные показатели MLBB…');
+  const profileData=await api('profile?role_id='+encodeURIComponent(profile.role_id)+'&zone_id='+encodeURIComponent(profile.zone_id));
+  const stats=await api('stats');
+  const career=stats.career||{},seasonList=findArray(stats.seasons);
+  const seasonId=seasonList.length?(typeof seasonList[0]==='object'?(seasonList[0].sid??seasonList[0].season_id??seasonList[0].id):seasonList[0]):null;
+  const fullStats=seasonId?await api('stats?sid='+encodeURIComponent(seasonId)):stats;
+  const careerStats=pickStats(career);
+  const seasonStats=pickStats(fullStats.seasonStats||fullStats.career||{});
+  const heroes=findArray(stats.heroes),fanny=heroes.find(isFanny);
+  const fannyStats=fanny?pickStats(fanny):null;
+  if(careerStats.games!==null&&careerStats.wr!==null&&seasonStats.games!==null&&seasonStats.wr!==null){
+   const data={tg:careerStats.games,tw:careerStats.wr,sg:seasonStats.games,sw:seasonStats.wr};
+   renderStats(data);try{localStorage.setItem('fanny-simple-stats-v2',JSON.stringify(data));saveHistory(data)}catch{}
+  }
+  setFanny(fannyStats);
+  const p=profileData.profile||{},name=p.name||p.username||p.user_name||'MLBB ACCOUNT';
+  renderAccount(name);
+  const now=new Date().toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});
+  $('mlbbLastSync').textContent='Последняя синхронизация: '+now+(seasonId?' · сезон '+seasonId:'');
+  if(!fanny)message('Профиль подключён. Общая статистика обновлена, но MLBB не вернул данные по Фанни в списке частых героев. Не подменяем показатели нулями.','success');
+  else message('Профиль и статистика Фанни успешно обновлены. История матчей не сохраняется и не показывается.','success');
+  status('ДАННЫЕ ОБНОВЛЕНЫ',true);
+ }
+ async function checkSession(){
+  try{const x=await api('session');if(x.connected){renderAccount();await sync()}}
+  catch(e){status('ОШИБКА СИНХРОНИЗАЦИИ');message(e.message,'error')}
+ }
+ $('mlbbSendCode').addEventListener('click',async()=>{
+  const role_id=$('mlbbRoleId').value.trim(),zone_id=$('mlbbZoneId').value.trim();
+  if(!/^\d{4,20}$/.test(role_id)||!/^\d{1,8}$/.test(zone_id)){message('Введи корректные Game ID и Server ID.','error');return}
+  $('mlbbSendCode').disabled=true;message('Отправляем запрос на код во внутриигровую почту…');
+  try{await api('send-code','POST',{role_id,zone_id});localStorage.setItem(KEY,JSON.stringify({role_id,zone_id}));$('mlbbCodeRow').hidden=false;message('Код отправлен во внутриигровую почту MLBB. Введи его ниже.','success')}
+  catch(e){message(e.message,'error')}
+  finally{$('mlbbSendCode').disabled=false}
+ });
+ $('mlbbVerifyCode').addEventListener('click',async()=>{
+  const profile=JSON.parse(localStorage.getItem(KEY)||'{}'),vc=$('mlbbCode').value.trim();
+  if(!/^\d{4,8}$/.test(vc)){message('Введи код из игровой почты.','error');return}
+  $('mlbbVerifyCode').disabled=true;message('Подтверждаем владение аккаунтом…');
+  try{await api('verify-code','POST',{...profile,vc});renderAccount();await sync()}
+  catch(e){message(e.message,'error')}
+  finally{$('mlbbVerifyCode').disabled=false}
+ });
+ $('mlbbSyncNow').addEventListener('click',()=>sync().catch(e=>{status('ОШИБКА СИНХРОНИЗАЦИИ');message(e.message,'error')}));
+ $('mlbbDisconnect').addEventListener('click',async()=>{
+  try{await api('logout','POST')}catch{}
+  localStorage.removeItem(KEY);$('mlbbRoleId').disabled=false;$('mlbbZoneId').disabled=false;$('mlbbRoleId').value='';$('mlbbZoneId').value='';$('mlbbCode').value='';$('mlbbAccountRow').hidden=true;$('mlbbCodeRow').hidden=true;$('mlbbSendCode').hidden=false;status('АККАУНТ НЕ ПОДКЛЮЧЁН');message('Игровой аккаунт отключён. Сохранённые показатели на странице не удалены.');setFanny(null);
+ });
+ checkSession();
+ window.setInterval(()=>{if(!document.hidden&&localStorage.getItem(KEY))sync().catch(()=>{})},30*60*1000);
+})();
 
 /* Sectioned Fanny Training navigation and guide library */
 (()=>{
