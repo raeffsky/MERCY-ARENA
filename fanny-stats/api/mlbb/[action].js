@@ -1,6 +1,6 @@
 // Vercel serverless proxy for MLBB account verification and profile statistics.
 // The MLBB session token is kept in an HttpOnly cookie and never exposed to browser JS.
-const API_BASE = (process.env.MLBB_API_BASE || "https://arena.rone.dev/api").replace(/\/$/, "");
+const API_BASE = (process.env.MLBB_API_BASE || "https://arena.fastapicloud.dev/api").replace(/\/$/, "");
 const COOKIE = "fanny_mlbb_session";
 const MAX_AGE = 60 * 60 * 24 * 7;
 
