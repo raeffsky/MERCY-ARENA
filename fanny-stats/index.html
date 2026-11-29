@@ -238,7 +238,7 @@ h1{font-size:clamp(35px,6vw,62px);line-height:1.02;letter-spacing:-2.8px;margin:
   <section class="glass reveal delay2">
    <div class="panel-title"><h3>Автоматическая синхронизация MLBB</h3><span class="tiny-label">LIVE PROFILE</span></div>
    <div class="mlbb-sync">
-    <div class="mlbb-sync-top"><span class="mlbb-sync-dot"></span><span id="mlbbSyncStatus">АККАУНТ НЕ ПОДКЛЮЧЁН</span><span class="mlbb-sync-source">MOONTON DATA</span></div>
+    <div class="mlbb-sync-top"><span class="mlbb-sync-dot"></span><span id="mlbbSyncStatus">АККАУНТ НЕ ПОДКЛЮЧЁН</span><span class="mlbb-sync-source">COMMUNITY API</span></div>
     <div class="mlbb-fields">
      <div class="field"><label for="mlbbRoleId">Game ID</label><input id="mlbbRoleId" inputmode="numeric" autocomplete="off" placeholder="Например, 123456789"></div>
      <div class="field"><label for="mlbbZoneId">Server ID</label><input id="mlbbZoneId" inputmode="numeric" autocomplete="off" placeholder="Например, 1234"></div>
@@ -328,7 +328,7 @@ $("videoInput").addEventListener("change",async e=>{const file=e.target.files&&e
 $("removePhoto").addEventListener("click",async()=>{localStorage.removeItem(PHOTO_KEY);await clearVideo();showPhoto("");$("photoInput").value="";$("videoInput").value="";toast("Фото и видео удалены")});
 function evaluate(g,w){if(g===0)return['ПОКА НЕТ МАТЧЕЙ','Запиши первые игры, тогда будет что оценивать.','mid'];if(g<20)return['МАЛО ДАННЫХ','Пока мало матчей для уверенной оценки.','mid'];if(w>=60)return['ЗАЕБИСЬ 🔥','Очень сильный винрейт. Фанни приносит результат.','good'];if(w>=55)return['ОЧЕНЬ ХОРОШО ⚡','Отличный результат. Сохраняй стабильность.','good'];if(w>=50)return['НОРМАЛЬНО 👍','Есть база для роста. Продолжай держать темп.','good'];if(w>=48)return['ЕСТЬ НАД ЧЕМ РАБОТАТЬ','Почти на плаву. Разбирай смерти и неудачные ганги.','mid'];if(w>=45)return['СЛАБОВАТО','Поработай над стабильностью и выбором целей.','mid'];return['ХУЁВО 💀','Винрейт проседает. Лучше разобрать ошибки, а не спамить катки на тильте.','bad']}
 function putVerdict(id,g,w){const[t,d,k]=evaluate(g,w),el=$(id);el.className='feedback '+k;el.innerHTML='<strong></strong><span></span>';el.querySelector('strong').textContent=t;el.querySelector('span').textContent=d}
-function renderStats(d){$('oTotalGames').textContent=d.tg.toLocaleString('ru-RU');$('oTotalWr').textContent=d.tw.toLocaleString('ru-RU')+'%';$('oSeasonGames').textContent=d.sg.toLocaleString('ru-RU');$('oSeasonWr').textContent=d.sw.toLocaleString('ru-RU')+'%';putVerdict('totalVerdict',d.tg,d.tw);putVerdict('seasonVerdict',d.sg,d.sw);$('seasonBar').style.width=d.sw+'%';$('seasonLabel').textContent='WR ТЕКУЩЕГО СЕЗОНА · '+d.sw+'%'}
+function renderStats(d){$('oTotalGames').textContent=Number(d.tg||0).toLocaleString('ru-RU');$('oTotalWr').textContent=Number(d.tw||0).toLocaleString('ru-RU')+'%';putVerdict('totalVerdict',d.tg,d.tw);const hasSeason=d.sg!==null&&d.sg!==undefined&&d.sw!==null&&d.sw!==undefined&&Number.isFinite(Number(d.sg))&&Number.isFinite(Number(d.sw));if(hasSeason){$('oSeasonGames').textContent=Number(d.sg).toLocaleString('ru-RU');$('oSeasonWr').textContent=Number(d.sw).toLocaleString('ru-RU')+'%';putVerdict('seasonVerdict',d.sg,d.sw);$('seasonBar').style.width=d.sw+'%';$('seasonLabel').textContent='WR ТЕКУЩЕГО СЕЗОНА · '+d.sw+'%'}else{$('oSeasonGames').textContent='—';$('oSeasonWr').textContent='—';$('seasonVerdict').className='feedback mid';$('seasonVerdict').innerHTML='<strong>Сезонные данные недоступны</strong><span>Источник пока не отдаёт отдельную сезонную сводку. Общая статистика не подменяется сезонной.</span>';$('seasonBar').style.width='0';$('seasonLabel').textContent='СЕЗОННАЯ СТАТИСТИКА НЕ ПОДТВЕРЖДЕНА'}}
 $('form').addEventListener('submit',e=>{e.preventDefault();const d={tg:Number($('totalGames').value),tw:Number($('totalWr').value),sg:Number($('seasonGames').value),sw:Number($('seasonWr').value)};if(Object.values(d).some(x=>!Number.isFinite(x)||x<0)||d.tw>100||d.sw>100||!Number.isInteger(d.tg)||!Number.isInteger(d.sg))return;localStorage.setItem(KEY,JSON.stringify(d));renderStats(d);toast('Статистика обновлена ✦')});
 $('resetStats').onclick=()=>{localStorage.removeItem(KEY);$('form').reset();['oTotalGames','oTotalWr','oSeasonGames','oSeasonWr'].forEach(id=>$(id).textContent='—');['totalVerdict','seasonVerdict'].forEach(id=>{$(id).className='feedback';$(id).innerHTML='<strong>Ждём данные</strong><span>Заполни показатели, чтобы получить оценку.</span>'});$('seasonBar').style.width='0';$('seasonLabel').textContent='WR ТЕКУЩЕГО СЕЗОНА';toast('Статистика сброшена')};
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d){$('totalGames').value=d.tg;$('totalWr').value=d.tw;$('seasonGames').value=d.sg;$('seasonWr').value=d.sw;renderStats(d)}}catch{}
@@ -436,27 +436,23 @@ window.addEventListener('appinstalled', () => { installButton.style.display = 'n
  async function sync(){
   const profile=JSON.parse(localStorage.getItem(KEY)||'{}');
   if(!profile.role_id||!profile.zone_id)throw new Error('Не найдены Game ID и Server ID.');
-  status('СИНХРОНИЗАЦИЯ…',true);message('Получаем профильные показатели MLBB…');
+  status('СИНХРОНИЗАЦИЯ…',true);message('Получаем профильные показатели через независимый MLBB data API…');
   const profileData=await api('profile?role_id='+encodeURIComponent(profile.role_id)+'&zone_id='+encodeURIComponent(profile.zone_id));
   const stats=await api('stats');
-  const career=stats.career||{},seasonList=findArray(stats.seasons);
-  const seasonId=seasonList.length?(typeof seasonList[0]==='object'?(seasonList[0].sid??seasonList[0].season_id??seasonList[0].id):seasonList[0]):null;
-  const fullStats=seasonId?await api('stats?sid='+encodeURIComponent(seasonId)):stats;
-  const careerStats=pickStats(career);
-  const seasonStats=pickStats(fullStats.seasonStats||fullStats.career||{});
+  const careerStats=pickStats(stats.career||{});
   const heroes=findArray(stats.heroes),fanny=heroes.find(isFanny);
   const fannyStats=fanny?pickStats(fanny):null;
-  if(careerStats.games!==null&&careerStats.wr!==null&&seasonStats.games!==null&&seasonStats.wr!==null){
-   const data={tg:careerStats.games,tw:careerStats.wr,sg:seasonStats.games,sw:seasonStats.wr};
+  if(careerStats.games!==null&&careerStats.wr!==null){
+   const data={tg:careerStats.games,tw:careerStats.wr,sg:null,sw:null};
    renderStats(data);try{localStorage.setItem('fanny-simple-stats-v2',JSON.stringify(data));saveHistory(data)}catch{}
   }
   setFanny(fannyStats);
   const p=profileData.profile||{},name=p.name||p.username||p.user_name||'MLBB ACCOUNT';
   renderAccount(name);
   const now=new Date().toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});
-  $('mlbbLastSync').textContent='Последняя синхронизация: '+now+(seasonId?' · сезон '+seasonId:'');
-  if(!fanny)message('Профиль подключён. Общая статистика обновлена, но MLBB не вернул данные по Фанни в списке частых героев. Не подменяем показатели нулями.','success');
-  else message('Профиль и статистика Фанни успешно обновлены. История матчей не сохраняется и не показывается.','success');
+  $('mlbbLastSync').textContent='Последняя синхронизация: '+now;
+  if(!fanny)message('Профиль подключён. Общая статистика обновлена, но источник не вернул отдельную сводку по Фанни. Не подменяем показатели нулями.','success');
+  else message('Профиль, общие показатели и статистика Фанни обновлены. История матчей не сохраняется и не показывается. Сезонные цифры остаются пустыми, пока источник не отдаёт отдельную сезонную сводку.','success');
   status('ДАННЫЕ ОБНОВЛЕНЫ',true);
  }
  async function checkSession(){
