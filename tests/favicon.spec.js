@@ -7,7 +7,7 @@ test('all static entry pages expose the branded favicon', () => {
   expect(fs.existsSync(iconPath)).toBe(true);
 
   const pages = ['index.html', 'match.html', 'referee.html'];
-  const link = '<link rel="icon" type="image/svg+xml" href="/public/assets/brand/mercy-mark.svg>';
+  const link = '<link rel="icon" type="image/svg+xml" href="/public/assets/brand/mercy-mark.svg">';
 
   for (const page of pages) {
     const html = fs.readFileSync(path.join(process.cwd(), page), 'utf8');
