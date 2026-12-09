@@ -12,7 +12,7 @@ test('all public entry points and brand mark use the violet palette', () => {
     expect(source, file + ' contains a legacy lime accent').not.toMatch(legacyLime);
   }
 
-  const logo = fs.readFileSync(path.join(root, 'public/assets/brand/mercy-mark.svg'), 'utf8');
+  const logo = fs.readFileSync(path.join(root, 'public/assets/brand/mercy-mark.png'), 'utf8');
   expect(logo).toContain('#A855F7');
   expect(logo).not.toMatch(legacyLime);
 
@@ -36,7 +36,7 @@ test('main routes keep the violet visual tokens and shared navigation', async ({
       logo: document.querySelector('.header .brandmark')?.getAttribute('src')
     }));
     expect(theme.accent, route + ' accent').toBe('#a855f7');
-    expect(theme.logo, route + ' logo').toContain('mercy-mark.svg');
+    expect(theme.logo, route + ' logo').toContain('mercy-mark.png');
   }
   expect(pageErrors, 'runtime errors while opening public routes').toEqual([]);
 });
