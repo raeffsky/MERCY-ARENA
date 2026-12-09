@@ -45,7 +45,7 @@ This document defines the minimum engineering workflow for MERCY ARENA. It appli
 
 ## 5. Frontend and UX rules
 
-- Preserve the MERCY ARENA visual system: dark premium UI, acid-lime accent, Barlow Condensed and Manrope, and existing Iconify usage.
+- Preserve the MERCY ARENA visual system: dark premium UI, violet accent (`#A855F7`), Barlow Condensed and Manrope, and existing Iconify usage.
 - Mobile behavior is part of acceptance, not an optional polish pass.
 - Every interactive control must have a real action, loading state, success state, and useful error state.
 - Provide empty, loading, permission-denied, and failure states.
