@@ -7,6 +7,14 @@ function source(file) {
 }
 
 test.describe('MERCY ARENA API guardrails', () => {
+  test('health endpoint verifies D1 connectivity with a real probe query', () => {
+    const health = source('functions/api/v1/health.js');
+    expect(health).toContain('env.DB.prepare("SELECT 1 AS ok").first()');
+    expect(health).toContain('status: "database_not_configured"');
+    expect(health).toContain('status: "database_unavailable"');
+    expect(health).toContain('database: "connected"');
+  });
+
   test('global administration and Circuit mutations are restricted to the platform owner', () => {
     for (const file of [
       'functions/api/v1/admin.js',

@@ -23,7 +23,9 @@ test('all public entry points and brand mark use the violet palette', () => {
 
 test('main routes keep the violet visual tokens and shared navigation', async ({ page }) => {
   await page.goto('/#/home');
-  const routes = ['/home', '/tournaments', '/brackets', '/rankings', '/teams', '/players', '/seasons', '/crown', '/scout', '/my-profile'];
+  const routes = ['/home', '/tournaments', '/tournament/123', '/brackets', '/rankings', '/teams', '/team/123', '/players', '/player/123', '/seasons', '/season/123', '/crown', '/scout', '/championship', '/circuit-history', '/notifications', '/organizer', '/rules', '/about', '/my-profile'];
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
 
   for (const route of routes) {
     await page.goto('/#' + route);
@@ -36,6 +38,7 @@ test('main routes keep the violet visual tokens and shared navigation', async ({
     expect(theme.accent, route + ' accent').toBe('#a855f7');
     expect(theme.logo, route + ' logo').toContain('mercy-mark.svg');
   }
+  expect(pageErrors, 'runtime errors while opening public routes').toEqual([]);
 });
 
 test('mobile bottom navigation remains visible and uses the shared purple accent', async ({ page, isMobile }) => {
@@ -43,6 +46,9 @@ test('mobile bottom navigation remains visible and uses the shared purple accent
   await page.goto('/#/tournaments');
   const nav = page.locator('.mobile-primary-nav');
   await expect(nav).toBeVisible();
+  await expect(nav.locator('a')).toHaveCount(4);
   const activeColor = await nav.locator('a.active').evaluate(el => getComputedStyle(el).color);
   expect(activeColor).toBe('rgb(216, 180, 254)');
+  const columns = await nav.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  expect(columns).toBe(4);
 });

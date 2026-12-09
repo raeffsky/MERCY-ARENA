@@ -39,6 +39,10 @@ MERCY ARENA — турнирная платформа для Mobile Legends: Ban
 
 Для текущей схемы платформы применяются миграции из `migrations/` по порядку. Последние изменения: `0013_platform_foundation.sql` (составы заявок, уведомления и персонал турниров), `0014_tournament_time_slots.sql` (временные слоты регистрации), `0015_text_foreign_keys.sql` (намеренно отложена, не выполняет преобразование типов), `0016_double_elimination_advancement.sql` (переходы между верхней и нижней сетками), `0017_season_display_number.sql` (уникальные номера сезонов), `0018_mercy_circuit.sql` (очки, журнал начислений, квалификации и чемпионат) `0019_archive_teams_players.sql` (архивирование команд и игроков без потери истории), `0020_tournament_stream_url.sql` (ссылка на YouTube-трансляцию в карточке турнира) и `0021_mercy_crown.sql` (история чемпионских правлений и защита титула) и `0022_mercy_crown_single_pending_challenge.sql` (одна активная защита на правление), `0023_mercy_match_rooms.sql` (приватные комнаты матчей и готовность команд), `0024_tournament_checkins.sql` (настройка обязательности check-in и статусы явки), `0025_match_result_confirmation.sql` (заявки на результат матча, подтверждение капитаном команды-соперника или оспаривание). Production D1 использует legacy INTEGER ID для основных сущностей, поэтому `0015` не меняет их типы. Перед применением новых миграций проверь текущую схему и историю D1, сделай резервную копию и не запускай миграции повторно.
 
+## Launch readiness
+
+Практический чек-лист последнего этапа: [docs/LAUNCH-READINESS.md](docs/LAUNCH-READINESS.md). Он отделяет готовый код от действий, которые требуют доступа владельца к Cloudflare, D1 и домену.
+
 ## Production operations
 
 Описание MERCY MATCH и ролей персонала: [docs/match.md](docs/match.md). Полный цикл MERCY CROWN: [docs/crown.md](docs/crown.md).
