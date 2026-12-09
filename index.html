@@ -987,7 +987,7 @@ body:before{content:"";position:fixed;z-index:-1;inset:-12%;pointer-events:none;
 .topline{background:linear-gradient(90deg,#7c3aed 0%,#e9d5ff 34%,#a855f7 60%,#6d28d9 100%);background-size:220% 100%;animation:mercyEdgeRun 8s linear infinite}
 .header{box-shadow:0 10px 34px #0003;border-bottom-color:#a855f720}
 .brandmark{animation:mercyLogoBreath 5s ease-in-out infinite}
-.hero{background-image:linear-gradient(rgba(215,255,94,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(215,255,94,.025) 1px,transparent 1px),radial-gradient(ellipse at 78% 42%,#a855f718 0,transparent 37%),linear-gradient(105deg,#07090b 0%,#090c0d 54%,#100a20 100%);background-size:44px 44px,44px 44px,auto,auto}
+.hero{background-image:linear-gradient(rgba(168,85,247,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(168,85,247,.025) 1px,transparent 1px),radial-gradient(ellipse at 78% 42%,#a855f718 0,transparent 37%),linear-gradient(105deg,#07090b 0%,#090c0d 54%,#100a20 100%);background-size:44px 44px,44px 44px,auto,auto}
 .hero h1 span{text-shadow:0 0 28px #a855f725}
 .arena-visual{box-shadow:0 24px 70px #000a,0 0 0 1px #a855f71c,inset 0 0 65px #a855f716;transition:transform .6s cubic-bezier(.2,.75,.25,1),box-shadow .6s ease}
 .arena-visual:after{content:"";position:absolute;z-index:2;left:0;right:0;top:0;height:22%;pointer-events:none;background:linear-gradient(180deg,transparent,#a855f720,transparent);animation:mercyArenaScan 7s ease-in-out infinite}
@@ -1160,6 +1160,10 @@ hr,.divider{border-color:#38205b!important}
 .season-feature,.season-feature-art,.season-chip,.season-dots i{border-color:#70449a!important}
 .brandmark{filter:drop-shadow(0 0 10px #a855f755)!important}
 
+
+/* Keep the hero clean: no geometric grid, particles or rotating SVG-like decoration. */
+.hero{background-image:radial-gradient(ellipse at 76% 38%,#a855f712 0,transparent 42%),linear-gradient(115deg,#080414 0%,#0b0717 58%,#100a20 100%)!important}
+.hero:after,.ma-hero:before,.ma-orbit,.arena-visual:before,.arena-visual:after{display:none!important;content:none!important;background:none!important;box-shadow:none!important}
 </style>
 </head>
 <body>
