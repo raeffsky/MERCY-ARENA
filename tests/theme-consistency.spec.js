@@ -46,6 +46,9 @@ test('mobile bottom navigation remains visible and uses the shared purple accent
   await page.goto('/#/tournaments');
   const nav = page.locator('.mobile-primary-nav');
   await expect(nav).toBeVisible();
+  await expect(nav.locator('a')).toHaveCount(4);
   const activeColor = await nav.locator('a.active').evaluate(el => getComputedStyle(el).color);
   expect(activeColor).toBe('rgb(216, 180, 254)');
+  const columns = await nav.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  expect(columns).toBe(4);
 });
