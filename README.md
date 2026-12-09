@@ -63,10 +63,10 @@ MERCY MATCH уже поддерживает приватную координа�
 
 ## Бренд
 
-- Фон: `#08090D`
-- Основной акцент: `#D7FF5E`
-- Текст: `#F5F6FA`
-- Логотип: `public/assets/brand/mercy-mark.png`
+- Фон: `#070411`
+- Основной акцент: `#A855F7`
+- Текст: `#F7F1FF`
+- Логотип: `public/assets/brand/mercy-mark.svg`
 - Векторный логотип: `public/assets/brand/mercy-mark.svg`
 
 Иконки: Iconify. Шрифты: Barlow Condensed и Manrope.
