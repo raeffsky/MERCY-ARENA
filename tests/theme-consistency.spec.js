@@ -1,0 +1,48 @@
+const { test, expect } = require('@playwright/test');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = process.cwd();
+const entryFiles = ['index.html', 'match.html', 'referee.html'];
+const legacyLime = /#d7ff5e|#b9e85a|#b8e84a|#9dcf3e|#eaff8a|#8fbf37|rgba?\(\s*215\s*,\s*255\s*,\s*94/i;
+
+test('all public entry points and brand mark use the violet palette', () => {
+  for (const file of entryFiles) {
+    const source = fs.readFileSync(path.join(root, file), 'utf8');
+    expect(source, file + ' contains a legacy lime accent').not.toMatch(legacyLime);
+  }
+
+  const logo = fs.readFileSync(path.join(root, 'public/assets/brand/mercy-mark.svg'), 'utf8');
+  expect(logo).toContain('#A855F7');
+  expect(logo).not.toMatch(legacyLime);
+
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  expect(readme).toContain('Основной акцент: `#A855F7`');
+  expect(readme).not.toMatch(legacyLime);
+});
+
+test('main routes keep the violet visual tokens and shared navigation', async ({ page }) => {
+  await page.goto('/#/home');
+  const routes = ['/home', '/tournaments', '/brackets', '/rankings', '/teams', '/players', '/seasons', '/crown', '/scout', '/my-profile'];
+
+  for (const route of routes) {
+    await page.goto('/#' + route);
+    await expect(page.locator('.header')).toBeVisible();
+    const theme = await page.evaluate(() => ({
+      accent: getComputedStyle(document.documentElement).getPropertyValue('--lime').trim(),
+      background: getComputedStyle(document.body).backgroundColor,
+      logo: document.querySelector('.header .brandmark')?.getAttribute('src')
+    }));
+    expect(theme.accent, route + ' accent').toBe('#a855f7');
+    expect(theme.logo, route + ' logo').toContain('mercy-mark.svg');
+  }
+});
+
+test('mobile bottom navigation remains visible and uses the shared purple accent', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'mobile navigation assertion');
+  await page.goto('/#/tournaments');
+  const nav = page.locator('.mobile-primary-nav');
+  await expect(nav).toBeVisible();
+  const activeColor = await nav.locator('a.active').evaluate(el => getComputedStyle(el).color);
+  expect(activeColor).toBe('rgb(216, 180, 254)');
+});
