@@ -261,3 +261,40 @@ test('unread notification badge refreshes on focus, tab visibility and periodica
   expect(page).toContain("document.addEventListener('visibilitychange'");
   expect(page).toContain('window.setInterval(refreshNotificationBadge,60000)');
 });
+
+
+test('tournament opens on Overview instead of How to play', async ({ page }) => {
+  await page.route('**/api/v1/tournaments?id=779', route => route.fulfill({ json: { data: [{
+    id: 779,
+    title: 'MERCY OVERVIEW CUP',
+    description: 'Главная информация о соревновании.',
+    format: 'single_elimination',
+    status: 'published',
+    registered_teams_list: []
+  }] } }));
+  await page.route('**/api/v1/matches?tournament_id=779', route => route.fulfill({ json: { data: [] } }));
+
+  await page.goto('/#/tournament/779');
+  await expect(page.locator('[data-tournament-tab="overview"]')).toHaveClass(/active/);
+  await expect(page.locator('#tournamentTabContent')).toContainText('Главная информация о соревновании.');
+  await expect(page.locator('[data-tournament-tab="how"]')).not.toHaveClass(/active/);
+});
+
+test('home places nearest matches directly after upcoming tournaments and uses My profile shortcut', async ({ page }) => {
+  await page.route('**/api/v1/me', route => route.fulfill({ json: {
+    authenticated: false, account: null, roles: [], access: 'guest'
+  } }));
+  for (const endpoint of ['seasons', 'tournaments', 'matches', 'teams', 'circuit/ranking']) {
+    await page.route('**/api/v1/' + endpoint + '**', route => route.fulfill({ json: { data: [] } }));
+  }
+
+  await page.goto('/#/home');
+  const order = await page.evaluate(() => {
+    const tournaments = document.querySelector('#homeFeaturedTournaments').closest('section');
+    const matches = document.querySelector('#homeMatches').closest('section');
+    return !!(tournaments.compareDocumentPosition(matches) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  expect(order).toBe(true);
+  await expect(page.locator('.ma-shortcuts')).toContainText('Мой профиль');
+  await expect(page.locator('.ma-shortcuts')).not.toContainText('Настройки');
+});
