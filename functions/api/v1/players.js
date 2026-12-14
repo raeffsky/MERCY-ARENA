@@ -11,6 +11,7 @@ export async function onRequestGet({ request, env }) {
     if (!profile) return json({ data: [], limit: 1 });
     let stats = null;
     let recentMatches = [];
+    let recentTournaments = [];
     try {
       stats = await env.DB.prepare(`
         SELECT COUNT(*) AS matches_played,
@@ -49,6 +50,18 @@ export async function onRequestGet({ request, env }) {
         LIMIT 10
       `).bind(playerId).all();
       recentMatches = recentResult.results || [];
+      const tournamentResult = await env.DB.prepare(`
+        SELECT DISTINCT t.id,t.title,t.status,t.starts_at,r.status AS registration_status,
+          r.submitted_at,tm.name AS team_name,tm.tag AS team_tag,rr.roster_role
+        FROM tournament_registration_roster rr
+        JOIN tournament_registrations r ON r.id=rr.registration_id
+        JOIN tournaments t ON t.id=r.tournament_id AND t.published_at IS NOT NULL AND t.status!='draft'
+        JOIN teams tm ON tm.id=r.team_id
+        WHERE rr.player_id=?
+        ORDER BY COALESCE(t.starts_at,r.submitted_at) DESC,t.id DESC
+        LIMIT 10
+      `).bind(playerId).all();
+      recentTournaments = tournamentResult.results || [];
     } catch (error) {
       if (!/no such table:\s*tournament_registration_roster/i.test(String(error?.message || error))) throw error;
       console.warn("Player match history is unavailable until migration 0013 is applied.");
@@ -59,7 +72,7 @@ export async function onRequestGet({ request, env }) {
       losses: stats?.losses || 0,
       points: stats?.points || 0,
       win_rate: stats?.win_rate || 0
-    }, recent_matches: recentMatches || [] }], limit: 1 });
+    }, recent_matches: recentMatches || [], recent_tournaments: recentTournaments || [] }], limit: 1 });
   }
   const query = (url.searchParams.get("query") || "").trim().slice(0, 80);
   const role = url.searchParams.get("role");
