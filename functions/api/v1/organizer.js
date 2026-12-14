@@ -3,6 +3,9 @@ import { json, databaseUnavailable, methodNotAllowed } from "./_lib/http.js";
 import { getSessionUser, isOwnerAccount, sameOrigin } from "./_lib/session-auth.js";
 
 const FORMATS = new Set(["single_elimination","double_elimination","round_robin"]);
+const TIERS = new Set(["T1","T2","T3"]);
+const PRIZE_CURRENCIES = new Set(["RUB","DIAMONDS"]);
+const validPrizeAmount = value => value == null || value === "" || (/^(?:0|[1-9]\\d{0,8})(?:\\.\\d{1,2})?$/.test(String(value).trim()) && Number(value) > 0);
 const now = () => new Date().toISOString();
 const fail = (code, message, status=400) => json({error:{code,message}},status);
 const isHttpsUrl = (value) => {
@@ -90,8 +93,13 @@ export async function onRequestPost({request,env}) {
       if(!auth.owner&&!auth.user.roles.includes("organizer"))return fail("STAFF_CANNOT_CREATE_TOURNAMENT","Назначенный персонал может управлять только своими турнирами.",403);
       const title=String(data.title||"").trim().slice(0,120);
       const format=String(data.format||"");
+      const tier=String(data.tier||"T3");
+      const prizeCurrency=String(data.prize_currency||"RUB");
+      const prizePool=String(data.prize_pool||"").trim();
       if(title.length<3)return fail("INVALID_TITLE","Название турнира должно содержать минимум 3 символа.");
       if(!FORMATS.has(format))return fail("INVALID_FORMAT","Выбери поддерживаемый формат сетки.");
+      if(!TIERS.has(tier))return fail("INVALID_TIER","Выбери тир турнира: T1, T2 или T3.");
+      if(!PRIZE_CURRENCIES.has(prizeCurrency)||!validPrizeAmount(prizePool))return fail("INVALID_PRIZE","Укажи корректный призовой фонд и валюту: рубли или алмазы.");
       const maxTeams=data.max_teams==null||data.max_teams===""?null:Number(data.max_teams);
       if(maxTeams!==null&&(!Number.isSafeInteger(maxTeams)||maxTeams<2||maxTeams>32))return fail("INVALID_TEAM_LIMIT","Лимит турнира должен быть от 2 до 32 команд.");
       if(!isHttpsUrl(data.poster_url)||!isHttpsUrl(data.rules_url))return fail("INVALID_URL","Постер и правила должны использовать HTTPS.");
@@ -105,13 +113,13 @@ export async function onRequestPost({request,env}) {
       }
       const createdAt=now();
       const result=await env.DB.prepare(
-        "INSERT INTO tournaments (title,description,game,region,format,status,max_teams,registration_open_at,registration_close_at,starts_at,ends_at,rules_url,season_id,organizer_id,published_at,poster_url,stream_url,prize_pool,created_at,updated_at) "+
-        "VALUES (?,?, 'Mobile Legends: Bang Bang', ?,?,'draft',?,?,?,?,?,?,?,?,NULL,?,?,?, ?,?)"
-      ).bind(title,String(data.description||"").trim().slice(0,2000)||null,String(data.region||"").trim().slice(0,80)||null,format,maxTeams,
+        "INSERT INTO tournaments (title,description,game,region,format,tier,status,max_teams,registration_open_at,registration_close_at,starts_at,ends_at,rules_url,season_id,organizer_id,published_at,poster_url,stream_url,prize_pool,prize_currency,created_at,updated_at) "+
+        "VALUES (?,?, 'Mobile Legends: Bang Bang', ?,?,?,'draft',?,?,?,?,?,?,?,?,NULL,?,?,?,?,?,?)"
+      ).bind(title,String(data.description||"").trim().slice(0,2000)||null,String(data.region||"").trim().slice(0,80)||null,format,tier,maxTeams,
         dates.registration_open_at,dates.registration_close_at,dates.starts_at,dates.ends_at,
         data.rules_url?String(data.rules_url).trim():null,seasonId,auth.user.id,
         data.poster_url?String(data.poster_url).trim():null,data.stream_url?String(data.stream_url).trim():null,
-        String(data.prize_pool||"").trim().slice(0,120)||null,createdAt,createdAt
+        prizePool||null,prizePool?prizeCurrency:null,createdAt,createdAt
       ).run();
       const id=result.meta?.last_row_id;
       if(!id)return fail("TOURNAMENT_CREATE_FAILED","Не удалось получить ID турнира после сохранения.",500);
@@ -129,6 +137,12 @@ export async function onRequestPost({request,env}) {
       const format=String(data.format??before.format);
       if(title.length<3)return fail("INVALID_TITLE","Название турнира должно содержать минимум 3 символа.");
       if(!FORMATS.has(format))return fail("INVALID_FORMAT","Недопустимый формат сетки.");
+      const tier=String(data.tier??before.tier??"T3");
+      const prizePool=String(data.prize_pool??before.prize_pool??"").trim();
+      const prizeCurrency=String(data.prize_currency??before.prize_currency??"");
+      const prizeWasEdited=Object.prototype.hasOwnProperty.call(data,"prize_pool")||Object.prototype.hasOwnProperty.call(data,"prize_currency");
+      if(!TIERS.has(tier))return fail("INVALID_TIER","Выбери тир турнира: T1, T2 или T3.");
+      if(!validPrizeAmount(prizePool)||(prizePool&&prizeWasEdited&&!PRIZE_CURRENCIES.has(prizeCurrency)))return fail("INVALID_PRIZE","Укажи корректный призовой фонд и выбери валюту.");
       const maxValue=Object.prototype.hasOwnProperty.call(data,"max_teams")?data.max_teams:before.max_teams;
       const maxTeams=maxValue==null||maxValue===""?null:Number(maxValue);
       if(maxTeams!==null&&(!Number.isSafeInteger(maxTeams)||maxTeams<2||maxTeams>32))return fail("INVALID_TEAM_LIMIT","Лимит турнира должен быть от 2 до 32 команд.");
@@ -156,12 +170,12 @@ export async function onRequestPost({request,env}) {
       if(stream&&!/^https:\/\/(?:www\.)?(?:youtube\.com|youtu\.be)\//i.test(String(stream).trim()))return fail("INVALID_STREAM_URL","Для трансляции укажи HTTPS-ссылку YouTube.");
       const next={
         title,description:String(data.description??before.description??"").trim().slice(0,2000)||null,
-        region:String(data.region??before.region??"").trim().slice(0,80)||null,format,max_teams:maxTeams,
+        region:String(data.region??before.region??"").trim().slice(0,80)||null,format,tier,max_teams:maxTeams,
         registration_open_at:dates.registration_open_at,registration_close_at:dates.registration_close_at,
         starts_at:dates.starts_at,ends_at:dates.ends_at,
         checkin_required:checkinRequired,checkin_open_at:checkinOpen,checkin_close_at:checkinClose,
         rules_url:(data.rules_url??before.rules_url)||null,poster_url:(data.poster_url??before.poster_url)||null,
-        stream_url:stream||null,prize_pool:String(data.prize_pool??before.prize_pool??"").trim().slice(0,120)||null,
+        stream_url:stream||null,prize_pool:prizePool||null,prize_currency:prizePool?(prizeCurrency||null):null,
         season_id:data.season_id==null?before.season_id:(data.season_id===""?null:Number(data.season_id)),updated_at:now()
       };
       if(next.season_id!=null){
@@ -169,9 +183,9 @@ export async function onRequestPost({request,env}) {
         if(!season)return fail("SEASON_NOT_FOUND","Выбранный сезон не найден или уже закрыт.",409);
       }
       const writes=await env.DB.prepare(
-        "UPDATE tournaments SET title=?,description=?,region=?,format=?,max_teams=?,registration_open_at=?,registration_close_at=?,starts_at=?,ends_at=?,checkin_required=?,checkin_open_at=?,checkin_close_at=?,rules_url=?,poster_url=?,stream_url=?,prize_pool=?,season_id=?,updated_at=? WHERE id=? AND (?=1 OR organizer_id=? OR EXISTS (SELECT 1 FROM tournament_staff s WHERE s.tournament_id=tournaments.id AND s.user_id=? AND s.staff_role IN ('organizer','admin'))) AND status NOT IN ('completed','cancelled')"
-      ).bind(next.title,next.description,next.region,next.format,next.max_teams,next.registration_open_at,next.registration_close_at,next.starts_at,next.ends_at,next.checkin_required,next.checkin_open_at,next.checkin_close_at,
-        next.rules_url,next.poster_url,next.stream_url,next.prize_pool,next.season_id,next.updated_at,id,auth.owner?1:0,auth.user.id,auth.user.id).run();
+        "UPDATE tournaments SET title=?,description=?,region=?,format=?,tier=?,max_teams=?,registration_open_at=?,registration_close_at=?,starts_at=?,ends_at=?,checkin_required=?,checkin_open_at=?,checkin_close_at=?,rules_url=?,poster_url=?,stream_url=?,prize_pool=?,prize_currency=?,season_id=?,updated_at=? WHERE id=? AND (?=1 OR organizer_id=? OR EXISTS (SELECT 1 FROM tournament_staff s WHERE s.tournament_id=tournaments.id AND s.user_id=? AND s.staff_role IN ('organizer','admin'))) AND status NOT IN ('completed','cancelled')"
+      ).bind(next.title,next.description,next.region,next.format,next.tier,next.max_teams,next.registration_open_at,next.registration_close_at,next.starts_at,next.ends_at,next.checkin_required,next.checkin_open_at,next.checkin_close_at,
+        next.rules_url,next.poster_url,next.stream_url,next.prize_pool,next.prize_currency,next.season_id,next.updated_at,id,auth.owner?1:0,auth.user.id,auth.user.id).run();
       if(!writes.meta?.changes)return fail("TOURNAMENT_UPDATE_CONFLICT","Турнир изменился или больше недоступен.",409);
       const after=await env.DB.prepare("SELECT * FROM tournaments WHERE id=?").bind(id).first();
       await audit(env.DB,auth.user.id,"organizer_tournament_updated","tournament",id,before,after);
