@@ -74,7 +74,7 @@ export async function onRequestPut({request,env}) {
   let body;
   try{body=await request.json()}catch{return json({error:{code:"INVALID_JSON",message:"Некорректные данные команды."}},400)}
   const teamId=String(body.team_id||"").trim();
-  if(!/^\\d+$/.test(teamId))return json({error:{code:"INVALID_TEAM",message:"Укажи корректную команду."}},400);
+  if(!/^\d+$/.test(teamId))return json({error:{code:"INVALID_TEAM",message:"Укажи корректную команду."}},400);
   const before=await env.DB.prepare("SELECT id,name,tag,logo_url,region,captain_id FROM teams WHERE id=? AND status='active' AND archived_at IS NULL").bind(teamId).first();
   if(!before)return json({error:{code:"TEAM_NOT_FOUND",message:"Команда не найдена."}},404);
   if(String(before.captain_id)!==String(auth.user.id))return json({error:{code:"CAPTAIN_REQUIRED",message:"Изменять данные команды может только капитан."}},403);
@@ -86,8 +86,9 @@ export async function onRequestPut({request,env}) {
   if(logoUrl){try{const url=new URL(logoUrl);if(url.protocol!=="https:")throw new Error("invalid")}catch{return json({error:{code:"INVALID_LOGO_URL",message:"Ссылка на логотип должна начинаться с HTTPS."}},400)}}
   const timestamp=new Date().toISOString();
   try{
-    await env.DB.prepare("UPDATE teams SET name=?,tag=?,logo_url=?,region=?,updated_at=? WHERE id=? AND captain_id=? AND status='active' AND archived_at IS NULL")
+    const write=await env.DB.prepare("UPDATE teams SET name=?,tag=?,logo_url=?,region=?,updated_at=? WHERE id=? AND captain_id=? AND status='active' AND archived_at IS NULL")
       .bind(name,tag,logoUrl||null,region||null,timestamp,teamId,auth.user.id).run();
+    if(!write.meta?.changes)return json({error:{code:"TEAM_CHANGED",message:"Команда уже изменилась. Обнови страницу."}},409);
     const after={id:teamId,name,tag,logo_url:logoUrl||null,region:region||null};
     await env.DB.prepare("INSERT INTO audit_events (id,actor_id,action,entity_type,entity_id,before_json,after_json) VALUES (?,?,'team_profile_updated','team',?,?,?)")
       .bind(await createAuditEventId(env.DB),auth.user.id,teamId,JSON.stringify(before),JSON.stringify(after)).run();
