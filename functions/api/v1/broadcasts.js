@@ -30,6 +30,7 @@ async function broadcastAccess(db,user,broadcast,env){
   const tournament=await db.prepare("SELECT id,title,status,published_at,organizer_id FROM tournaments WHERE id=? LIMIT 1").bind(broadcast.tournament_id).first();
   if(!tournament)return {tournament:null,permissions:{can_manage:false,can_commentate:false}};
   const permissions=user?await tournamentAccess(db,user,tournament,env):{can_manage:false,can_commentate:false};
+  if(permissions.can_commentate&&broadcast.commentator_user_id&&String(broadcast.commentator_user_id)!==String(user.id))permissions.can_commentate=false;
   return {tournament,permissions};
 }
 
@@ -104,6 +105,7 @@ export async function onRequestPost({request,env}){
       const before=await env.DB.prepare("SELECT b.*,t.title AS tournament_title,t.status AS tournament_status,t.published_at,t.organizer_id FROM tournament_broadcasts b JOIN tournaments t ON t.id=b.tournament_id WHERE b.id=? LIMIT 1").bind(id).first();
       if(!before)return fail("BROADCAST_NOT_FOUND","Эфир не найден.",404);
       const permissions=await tournamentAccess(env.DB,auth.user,before,env);
+      if(permissions.can_commentate&&before.commentator_user_id&&String(before.commentator_user_id)!==String(auth.user.id))permissions.can_commentate=false;
       if(!permissions.can_manage&&!permissions.can_commentate)return fail("BROADCAST_ACCESS_DENIED","Нет доступа к этому эфиру.",403);
       const commentatorOnly=!permissions.can_manage;
       const title=commentatorOnly?before.title:String(body.title??before.title).trim().slice(0,120);
