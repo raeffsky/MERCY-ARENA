@@ -79,6 +79,11 @@ test.describe('MERCY ARENA public shell', () => {
       body: 'Открываем регистрацию. Следи за расписанием и результатами.',
       category: 'tournament', cover_url: null, published_at: '2026-12-14T10:00:00Z'
     }] } }));
+    await page.route('**/api/v1/news?id=501', route => route.fulfill({ json: { data: [{
+      id: 501, title: 'MERCY ARENA OPEN CUP', summary: 'Регистрация на первый турнир платформы.',
+      body: 'Открываем регистрацию. Следи за расписанием и результатами.',
+      category: 'tournament', cover_url: null, published_at: '2026-12-14T10:00:00Z'
+    }] } }));
     await page.route('**/api/v1/tournaments?limit=100', route => route.fulfill({ json: { data: [] } }));
     await page.route('**/api/v1/seasons?limit=100', route => route.fulfill({ json: { data: [] } }));
     await page.goto('/#/news');
