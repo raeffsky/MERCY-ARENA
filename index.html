@@ -1198,6 +1198,7 @@ hr,.divider{border-color:#38205b!important}
 <a href="#/about" data-route="about"><iconify-icon icon="mdi:information-outline"></iconify-icon>О платформе</a>
 <a href="#/organizer" data-route="organizer" hidden><iconify-icon icon="mdi:shield-crown-outline"></iconify-icon>Кабинет организатора</a>
 <a href="/referee.html" data-route="referee" hidden><iconify-icon icon="mdi:gavel"></iconify-icon>Судейский кабинет</a>
+<a href="#/commentator" data-route="commentator" hidden><iconify-icon icon="mdi:microphone-variant"></iconify-icon>Кабинет трансляций</a>
 </div></details>
 </nav>
 </aside>
@@ -1266,6 +1267,7 @@ crown:function(){return pageHead('MERCY ARENA / THE TITLE NEVER SLEEPS','MERCY C
 'circuit-history':function(){return pageHead('MERCY ARENA / RECORDS','ИСТОРИЯ CIRCUIT','Итоговые места, достижения команд и прозрачная история начисления очков.')+'<section class="wrap section"><div class="ranking-filter"><label for="historySeason">СЕЗОН</label><select id="historySeason" class="field"><option value="">Выбери сезон</option></select></div><div id="circuitAchievements" class="grid two"></div><div class="panel" style="margin-top:18px"><div class="kicker">PLACEMENT RECORDS</div><h2 class="panel-title">РЕЗУЛЬТАТЫ ТУРНИРОВ</h2><div class="table-wrap"><table><thead><tr><th>КОМАНДА</th><th>ТУРНИР</th><th>МЕСТО</th><th>ОЧКИ</th><th>ДАТА</th></tr></thead><tbody id="circuitHistoryResults"><tr><td colspan="5">Выбери сезон.</td></tr></tbody></table></div></div><div class="panel" style="margin-top:18px"><div class="kicker">POINTS LEDGER</div><h2 class="panel-title">ИСТОРИЯ НАЧИСЛЕНИЙ</h2><div class="table-wrap"><table><thead><tr><th>КОМАНДА</th><th>ОПЕРАЦИЯ</th><th>ОЧКИ</th><th>ОСНОВАНИЕ</th><th>ДАТА</th></tr></thead><tbody id="circuitHistoryLedger"><tr><td colspan="5">Выбери сезон.</td></tr></tbody></table></div></div></section>'},
 seasons:function(){return pageHead('SEASON SYSTEM','СЕЗОНЫ','Соревновательные периоды, этапы, квалификации и итоговые чемпионаты.')+
 '<section class="wrap section"><div id="seasonResults"><div class="grid two"><div class="panel"><div class="statusbar"><span class="dot off"></span>НЕ АКТИВЕН</div><h3 class="panel-title" style="margin-top:14px">Текущий сезон</h3><p class="muted">Календарь сезона ещё не опубликован.</p></div><div class="panel"><div class="kicker">SEASON ARCHIVE</div><h3 class="panel-title" style="margin-top:14px">Архив сезонов</h3><p class="muted">Итоговые таблицы и чемпионы завершённых сезонов.</p></div></div></div><div style="margin-top:14px">'+empty('mdi:calendar-star-outline','Сезоны ещё не запущены','Этапы и календарь появятся после запуска сезона.')+'</div></section>'},
+commentator:function(){return pageHead('MERCY BROADCAST / COMMENTATOR','КАБИНЕТ ТРАНСЛЯЦИЙ','Управление ссылками на эфиры только тех турниров, где ты назначен комментатором.')+'<section class="wrap section"><div id="commentatorWorkspace"><div class="admin-empty">Загружаем назначенные трансляции…</div></div></section>'},
 organizer:function(){return pageHead('ORGANIZER HUB','ПАНЕЛЬ УПРАВЛЕНИЯ','Управление соревновательной системой MERCY ARENA.')+
 '<section class="wrap section"><div class="panel" id="organizerAuth"><div class="kicker">PRIVATE ACCESS</div><h3 class="panel-title" style="font-size:26px">Вход в кабинет</h3><p class="muted">Войдите с аккаунтом, которому владелец MERCY ARENA назначил доступ организатора.</p><form id="adminLoginForm" class="toolbar" style="display:grid;max-width:420px"><input class="field" id="adminLoginEmail" type="email" autocomplete="username" placeholder="Email администратора" required><input class="field" id="adminLoginPassword" type="password" autocomplete="current-password" placeholder="Пароль" required><button class="btn primary" type="submit">Войти</button></form><p class="muted" id="authMessage" role="status">Проверяем авторизацию…</p><div id="authAccount"></div></div><div id="adminDashboard" hidden></div></section>'},
 
@@ -1386,19 +1388,21 @@ document.querySelectorAll('[data-route]').forEach(function(a){a.classList.toggle
 menu(false);window.scrollTo(0,0);document.title=(key==='home'?'MERCY ARENA':key.toUpperCase()+' — MERCY ARENA');
 wireFilters(key);
 wireAuth(key);
+if(key==='commentator')initCommentatorWorkspace();
 if(key==='scout')loadScoutPage();
 refreshOrganizerNav();
 }
 function refreshOrganizerNav(){
-var link=document.querySelector('[data-route="organizer"]'),refereeLink=document.querySelector('[data-route="referee"]');
-if(!link&&!refereeLink)return;
+var link=document.querySelector('[data-route="organizer"]'),refereeLink=document.querySelector('[data-route="referee"]'),commentatorLink=document.querySelector('[data-route="commentator"]');
+if(!link&&!refereeLink&&!commentatorLink)return;
 fetch('/api/v1/me',{credentials:'same-origin',cache:'no-store'})
 .then(function(response){return response.json()})
 .then(function(me){
 if(link)link.hidden=!(me.is_owner||(me.roles||[]).includes('organizer')||me.has_organizer_access);
 if(refereeLink)refereeLink.hidden=!me.has_referee_access;
+if(commentatorLink)commentatorLink.hidden=!me.has_commentator_access;
 })
-.catch(function(){if(link)link.hidden=true;if(refereeLink)refereeLink.hidden=true;});
+.catch(function(){if(link)link.hidden=true;if(refereeLink)refereeLink.hidden=true;if(commentatorLink)commentatorLink.hidden=true;});
 }
 function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]})}
 function dateLabel(value){if(!value)return 'Дата уточняется';var d=new Date(value);return Number.isNaN(d.getTime())?'Дата уточняется':new Intl.DateTimeFormat('ru-RU',{dateStyle:'medium',timeStyle:'short'}).format(d)}
@@ -1643,6 +1647,19 @@ password.value='';await loadSession();
 }catch(e){showStatus('Ошибка соединения. Попробуйте ещё раз.')}
 finally{button.disabled=false}
 });
+}
+async function initCommentatorWorkspace(){
+var root=document.getElementById('commentatorWorkspace');
+if(!root)return;
+try{
+var response=await fetch('/api/v1/broadcasts',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
+var payload=await response.json();
+if(!response.ok)throw new Error(payload.error&&payload.error.message||'Не удалось загрузить кабинет трансляций.');
+var tournaments=payload.data||[];
+if(!tournaments.length){root.innerHTML='<div class="panel"><h2>Нет назначенных турниров</h2><p class="muted">Владелец или организатор должен назначить тебе роль комментатора в персонале конкретного турнира.</p></div>';return}
+root.innerHTML=tournaments.map(function(t){return '<article class="panel" style="margin-bottom:16px"><div class="kicker">MERCY BROADCAST / TOURNAMENT #'+esc(t.id)+'</div><h2 class="panel-title">'+esc(t.title)+'</h2><p class="muted">'+esc(t.status)+' · '+Number(t.matches_count||0)+' матчей · '+esc(dateLabel(t.starts_at))+'</p><form class="commentator-broadcast-form" data-tournament-id="'+esc(t.id)+'"><label class="admin-field">ССЫЛКА НА YOUTUBE-ТРАНСЛЯЦИЮ<input class="field" name="stream_url" type="url" maxlength="500" placeholder="https://youtu.be/..." value="'+esc(t.stream_url||'')+'"></label><div class="admin-actions"><button class="btn primary" type="submit">Сохранить эфир</button><a class="btn secondary" href="#/tournament/'+esc(t.id)+'">Открыть страницу турнира</a><span class="muted" role="status"></span></div></form></article>'}).join('');
+root.querySelectorAll('.commentator-broadcast-form').forEach(function(form){form.addEventListener('submit',async function(event){event.preventDefault();var button=form.querySelector('button'),status=form.querySelector('[role="status]');button.disabled=true;status.textContent='Сохраняем ссылку…';try{var save=await fetch('/api/v1/broadcasts',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({tournament_id:form.dataset.tournamentId,stream_url:form.elements.stream_url.value.trim()})});var result=await save.json();if(!save.ok)throw new Error(result.error&&result.error.message||'Не удалось сохранить эфир.');status.textContent=result.data.stream_url?'Ссылка на эфир сохранена.':'Трансляция удалена.'}catch(error){status.textContent=error.message}finally{button.disabled=false}})});
+}catch(error){root.innerHTML='<div class="panel"><h2>Кабинет трансляций недоступен</h2><p class="muted">'+esc(error.message)+'</p></div>'}
 }
 function organizerDashboardMarkup(name){
 return '<div class="admin-shell"><nav class="admin-nav" aria-label="Кабинет организатора"><button class="active" data-org-tab="overview">Обзор</button><button data-org-tab="tournaments">Мои турниры</button><button data-org-tab="applications">Заявки</button><button data-org-tab="matches">Матчи</button></nav><div class="admin-main"><div class="admin-top"><div><div class="kicker">MERCY ORGANIZER / PRIVATE WORKSPACE</div><h2 id="orgSectionTitle">Обзор</h2></div><div class="admin-actions"><span class="admin-user">'+esc(name)+'</span><button class="btn secondary" id="orgLogout" type="button">Выйти</button></div></div><div id="orgContent"><div class="admin-empty">Загружаем твои турниры…</div></div></div></div>';
