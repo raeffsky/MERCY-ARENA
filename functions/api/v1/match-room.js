@@ -27,7 +27,7 @@ async function accessFor(db, user, match, env) {
     .bind(match.tournament_id, user.id).first().catch(() => null);
   const organizer = owner || String(match.organizer_id) === String(user.id) || ["organizer", "admin"].includes(staff?.staff_role);
   const judge = staff?.staff_role === "referee";
-  const observer = staff?.staff_role === "observer";
+  const observer = staff?.staff_role === "observer" || staff?.staff_role === "commentator";
   const player = await db.prepare(
     "SELECT p.id,p.team_id,t.captain_id FROM players p " +
     "JOIN teams t ON t.id=p.team_id AND t.status='active' AND t.archived_at IS NULL " +
