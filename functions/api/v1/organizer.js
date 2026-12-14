@@ -5,7 +5,7 @@ import { getSessionUser, isOwnerAccount, sameOrigin } from "./_lib/session-auth.
 const FORMATS = new Set(["single_elimination","double_elimination","round_robin"]);
 const TIERS = new Set(["T1","T2","T3"]);
 const PRIZE_CURRENCIES = new Set(["RUB","DIAMONDS"]);
-const validPrizeAmount = value => value == null || value === "" || (/^(?:0|[1-9]\\d{0,8})(?:\\.\\d{1,2})?$/.test(String(value).trim()) && Number(value) > 0);
+const validPrizeAmount = value => value == null || value === "" || (/^(?:0|[1-9]\d{0,8})(?:\.\d{1,2})?$/.test(String(value).trim()) && Number(value) > 0);
 const now = () => new Date().toISOString();
 const fail = (code, message, status=400) => json({error:{code,message}},status);
 const isHttpsUrl = (value) => {
