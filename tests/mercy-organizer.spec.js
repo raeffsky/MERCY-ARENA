@@ -88,3 +88,44 @@ test('server start action requires an owned published tournament, two approved t
   expect(api).toContain("SET status='active'");
   expect(api).toContain('organizer_tournament_started');
 });
+
+
+test('assigned commentator can update only the broadcast URL from the broadcast workspace', async ({ page }) => {
+  let saved = null;
+  await page.route('**/api/v1/me', route => route.fulfill({ json: {
+    authenticated: true,
+    account: { id: 42, email: 'commentator@example.test', name: 'Caster' },
+    roles: ['player'],
+    has_commentator_access: true
+  } }));
+  await page.route('**/api/v1/broadcasts', async route => {
+    if (route.request().method() === 'POST') {
+      saved = route.request().postDataJSON();
+      await route.fulfill({ json: { data: {
+        tournament_id: 91, stream_url: saved.stream_url, updated_at: '2026-12-14T12:00:00Z'
+      } } });
+      return;
+    }
+    await route.fulfill({ json: { data: [{
+      id: 91, title: 'MERCY OPEN CUP', status: 'published',
+      starts_at: '2026-12-20T12:00:00Z', stream_url: '', matches_count: 4
+    }] } });
+  });
+
+  await page.goto('/#/commentator');
+  await expect(page.locator('#commentatorWorkspace')).toContainText('MERCY OPEN CUP');
+  const form = page.locator('.commentator-broadcast-form');
+  await form.locator('[name="stream_url"]').fill('https://youtu.be/abcdefghijk');
+  await form.getByRole('button', { name: 'Сохранить эфир' }).click();
+  await expect.poll(() => saved && saved.stream_url).toBe('https://youtu.be/abcdefghijk');
+  expect(saved.tournament_id).toBe('91');
+  await expect(form).toContainText('Ссылка на эфир сохранена.');
+});
+
+test('commentator broadcast API remains scoped to the assigned tournament role', () => {
+  const api = fs.readFileSync(path.join(process.cwd(), 'functions/api/v1/broadcasts.js'), 'utf8');
+  expect(api).toContain("s.staff_role='commentator'");
+  expect(api).toContain("staff_role='commentator')");
+  expect(api).toContain('sameOrigin(request, env)');
+  expect(api).toContain('tournament_broadcast_updated');
+});
