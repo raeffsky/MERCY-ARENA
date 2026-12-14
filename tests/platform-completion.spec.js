@@ -389,3 +389,15 @@ test('team settings update endpoint is captain-only and audited', () => {
   expect(api).toContain('UPDATE teams SET name=?,tag=?,region=?,logo_url=?,updated_at=?');
   expect(api).toContain('"team_updated"');
 });
+
+
+test('tournament metadata and commentator schema migrations preserve legacy records', () => {
+  const tierMigration = fs.readFileSync(path.join(process.cwd(), 'migrations/0026_tournament_tier_and_prize_currency.sql'), 'utf8');
+  const commentatorMigration = fs.readFileSync(path.join(process.cwd(), 'migrations/0027_tournament_commentator_role.sql'), 'utf8');
+  expect(tierMigration).toContain("DEFAULT 'T3'");
+  expect(tierMigration).toContain("IN ('RUB','DIAMONDS')");
+  expect(tierMigration).not.toContain("DEFAULT 'RUB'");
+  expect(commentatorMigration).toContain("INSERT INTO tournament_staff_next");
+  expect(commentatorMigration).toContain("'commentator'");
+  expect(commentatorMigration).toContain("SELECT tournament_id,user_id,staff_role,granted_by,granted_at FROM tournament_staff");
+});
