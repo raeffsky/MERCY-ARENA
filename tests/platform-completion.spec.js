@@ -421,3 +421,23 @@ test('My tournaments shortcut opens the authenticated team participation list', 
   await expect(page.locator('#myTournamentsRoot')).toContainText('5000 ₽');
   expect(requested).toBe(true);
 });
+
+
+test('player profile shows real tournament history and milestones from verified match statistics', async ({ page }) => {
+  await page.route('**/api/v1/players?id=321', route => route.fulfill({ json: { data: [{
+    id: 321, nickname: 'VerifiedPlayer', game_id: '123456789', role: 'JUNGLE',
+    stats: { matches_played: 12, wins: 8, losses: 4, points: 24, win_rate: 66.7 },
+    recent_matches: [{ id: 1, outcome: 'win', opponent_name: 'RIVAL', tournament_title: 'MERCY CUP', player_score: 2, opponent_score: 1 }],
+    recent_tournaments: [{ id: 44, title: 'MERCY CUP', team_name: 'MERCY PRIME', starts_at: '2026-12-01T12:00:00Z', registration_status: 'approved' }]
+  }] } }));
+  await page.route('**/api/v1/teams', route => route.fulfill({ json: { data: [] } }));
+
+  await page.goto('/#/player/321');
+  await page.locator('[data-profile-tab="history"]').click();
+  await expect(page.locator('#profileContent')).toContainText('MERCY CUP');
+  await expect(page.locator('#profileContent')).toContainText('MERCY PRIME');
+  await page.locator('[data-profile-tab="achievements"]').click();
+  await expect(page.locator('#profileContent')).toContainText('Дебют');
+  await expect(page.locator('#profileContent')).toContainText('Десятка');
+  await expect(page.locator('#profileContent')).toContainText('Стабильная форма');
+});
