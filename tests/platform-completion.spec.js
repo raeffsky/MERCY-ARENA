@@ -268,6 +268,9 @@ test('tournament opens on Overview instead of How to play', async ({ page }) => 
     id: 779,
     title: 'MERCY OVERVIEW CUP',
     description: 'Главная информация о соревновании.',
+    tier: 'T1',
+    prize_pool: '5000',
+    prize_currency: 'RUB',
     format: 'single_elimination',
     status: 'published',
     registered_teams_list: []
@@ -277,6 +280,8 @@ test('tournament opens on Overview instead of How to play', async ({ page }) => 
   await page.goto('/#/tournament/779');
   await expect(page.locator('[data-tournament-tab="overview"]')).toHaveClass(/active/);
   await expect(page.locator('#tournamentTabContent')).toContainText('Главная информация о соревновании.');
+  await expect(page.locator('.tournament-facts')).toContainText('T1');
+  await expect(page.locator('.tournament-facts')).toContainText('5000 ₽');
   await expect(page.locator('[data-tournament-tab="how"]')).not.toHaveClass(/active/);
 });
 
@@ -297,4 +302,26 @@ test('home places nearest matches directly after upcoming tournaments and uses M
   expect(order).toBe(true);
   await expect(page.locator('.ma-shortcuts')).toContainText('Мой профиль');
   await expect(page.locator('.ma-shortcuts')).not.toContainText('Настройки');
+});
+
+
+test('featured tournament prize displays the selected currency instead of a fixed diamond icon', async ({ page }) => {
+  await page.route('**/api/v1/me', route => route.fulfill({ json: {
+    authenticated: false, account: null, roles: [], access: 'guest'
+  } }));
+  await page.route('**/api/v1/seasons**', route => route.fulfill({ json: { data: [] } }));
+  await page.route('**/api/v1/tournaments**', route => route.fulfill({ json: { data: [{
+    id: 780, title: 'MERCY DIAMOND CUP', status: 'published', tier: 'T2',
+    starts_at: '2026-12-20T12:00:00Z', max_teams: 8,
+    prize_pool: '1500', prize_currency: 'DIAMONDS'
+  }] } }));
+  await page.route('**/api/v1/matches**', route => route.fulfill({ json: { data: [] } }));
+  await page.route('**/api/v1/teams**', route => route.fulfill({ json: { data: [] } }));
+  await page.route('**/api/v1/circuit/ranking**', route => route.fulfill({ json: { data: [] } }));
+
+  await page.goto('/#/home');
+  const card = page.locator('#homeFeaturedTournaments .ma-tournament-card');
+  await expect(card).toContainText('MERCY DIAMOND CUP');
+  await expect(card.locator('.ma-prize')).toContainText('1500 алмазов');
+  await expect(card.locator('.ma-prize iconify-icon')).toHaveAttribute('icon', 'mdi:diamond-stone');
 });
