@@ -5,7 +5,7 @@ import { advanceWinner, completeTournamentIfReady, finalizeCircuitTournament, pr
 import { prepareMatchCorrectionCascade } from "./_lib/match-correction-cascade.mjs";
 
 const TABLES = {
-  tournaments: { table: "tournaments", fields: ["title","description","game","region","format","status","max_teams","registration_open_at","registration_close_at","starts_at","ends_at","checkin_required","checkin_open_at","checkin_close_at","rules_url","season_id","organizer_id","prize_pool","poster_url","stream_url"] },
+  tournaments: { table: "tournaments", fields: ["title","description","game","region","format","tier","status","max_teams","registration_open_at","registration_close_at","starts_at","ends_at","checkin_required","checkin_open_at","checkin_close_at","rules_url","season_id","organizer_id","prize_pool","prize_currency","poster_url","stream_url"] },
   teams: { table: "teams", fields: ["name","tag","logo_url","region","status"] },
   players: { table: "players", fields: ["game_id","nickname","role","region","profile_status"] },
   matches: { table: "matches", fields: ["tournament_id","round_number","bracket","match_number","scheduled_at","status","team_a_id","team_b_id","score_a","score_b","winner_team_id"] },
@@ -35,7 +35,7 @@ function bad(message, status = 400) {
 }
 function cleanValue(field, value) {
   const integerFields = new Set(["id","max_teams","round_number","match_number","score_a","score_b","season_number","organizer_id","checkin_required"]);
-  const nullableFields = new Set(["description","region","logo_url","poster_url","stream_url","image_url","prize_pool","captain_id","organizer_id","max_teams","registration_open_at","registration_close_at","starts_at","ends_at","checkin_open_at","checkin_close_at","rules_url","season_id","role","team_id","scheduled_at","team_a_id","team_b_id","score_a","score_b","winner_team_id"]);
+  const nullableFields = new Set(["description","region","logo_url","poster_url","stream_url","image_url","prize_pool","prize_currency","captain_id","organizer_id","max_teams","registration_open_at","registration_close_at","starts_at","ends_at","checkin_open_at","checkin_close_at","rules_url","season_id","role","team_id","scheduled_at","team_a_id","team_b_id","score_a","score_b","winner_team_id"]);
   if (value === "" && nullableFields.has(field)) return null;
   if (integerFields.has(field)) {
     if (value === null && nullableFields.has(field)) return null;
@@ -558,6 +558,10 @@ export async function onRequestPost({ request, env }) {
     }
   }
   if (resource === "tournaments" && payload.format && !FORMATS.has(payload.format)) return bad("Недопустимый формат турнира.");
+  if (resource === "tournaments" && payload.tier && !["T1","T2","T3"].includes(payload.tier)) return bad("Недопустимый тир турнира.");
+  if (resource === "tournaments" && payload.prize_currency && !["RUB","DIAMONDS"].includes(payload.prize_currency)) return bad("Недопустимая валюта призового фонда.");
+  if (resource === "tournaments" && payload.prize_pool != null && (!/^(?:0|[1-9]\\d{0,8})(?:\\.\\d{1,2})?$/.test(String(payload.prize_pool)) || Number(payload.prize_pool) <= 0)) return bad("Призовой фонд должен быть положительным числом до 999999999 с точностью до двух знаков.");
+  if (resource === "tournaments" && payload.prize_pool != null && payload.prize_currency == null) return bad("Выбери валюту призового фонда.");
   if (payload.status && STATUSES[resource] && !STATUSES[resource].has(payload.status)) return bad("Недопустимый статус.");
   if (resource === "players" && payload.role && !["EXP","JUNGLE","MID","GOLD","ROAM","FLEX"].includes(payload.role)) return bad("Недопустимая игровая роль.");
   if (resource === "players" && payload.profile_status && !["pending","approved","rejected"].includes(payload.profile_status)) return bad("Недопустимый статус проверки профиля.");
