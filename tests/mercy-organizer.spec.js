@@ -32,10 +32,16 @@ test.describe('MERCY ORGANIZER private workspace', () => {
     await page.locator('[data-org-tab="tournaments"]').click();
     await page.locator('#orgCreateTournament [name="title"]').fill('AUTUMN ARENA CUP');
     await page.locator('#orgCreateTournament [name="max_teams"]').fill('8');
+    await page.locator('#orgCreateTournament [name="tier"]').selectOption('T2');
+    await page.locator('#orgCreateTournament [name="prize_pool"]').fill('1500');
+    await page.locator('#orgCreateTournament [name="prize_currency"]').selectOption('DIAMONDS');
     await page.locator('#orgCreateTournament').getByRole('button',{name:'Создать черновик'}).click();
     await expect.poll(() => createdPayload && createdPayload.action).toBe('create_tournament');
     expect(createdPayload.data.title).toBe('AUTUMN ARENA CUP');
     expect(createdPayload.data.max_teams).toBe('8');
+    expect(createdPayload.data.tier).toBe('T2');
+    expect(createdPayload.data.prize_pool).toBe('1500');
+    expect(createdPayload.data.prize_currency).toBe('DIAMONDS');
     await expect(page.locator('#orgContent')).toContainText('AUTUMN ARENA CUP');
   });
 
