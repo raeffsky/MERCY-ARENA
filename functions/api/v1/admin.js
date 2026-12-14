@@ -614,6 +614,7 @@ export async function onRequestPost({ request, env }) {
     tournaments:["title","format"], teams:["name","tag"], players:["user_id","game_id","nickname"],
     matches:["tournament_id","round_number","match_number"], seasons:["title","season_number","starts_at","ends_at"]
   }[resource];
+  if (resource === "news" && action === "create") { payload.created_at = now(); payload.updated_at = now(); }
   if (action === "create") {
     const missing = required.find((field) => !(field in payload) || payload[field] === null || payload[field] === "");
     if (missing) return bad("Заполните обязательное поле: " + missing);
