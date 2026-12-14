@@ -287,6 +287,10 @@ test.describe('MERCY ARENA public shell', () => {
     await expect(page.locator('#profileBpr')).toHaveText('9');
     await expect(page.locator('#profileLevel')).toHaveText('27');
     await expect(page.locator('#profileKda')).toHaveText('75%');
+    await expect(page.locator('#profileContent')).toContainText('Поражения');
+    await expect(page.locator('#profileContent')).toContainText('Игровая статистика MLBB пока не подключена');
+    await page.locator('[data-profile-tab="achievements"]').click();
+    await expect(page.locator('#profileContent')).toContainText('Сильная серия');
     await page.locator('[data-profile-tab="history"]').click();
     await expect(page.locator('.profile-match-row')).toContainText('Team B');
     await expect(page.locator('.profile-match-row')).toContainText('2 : 0');
