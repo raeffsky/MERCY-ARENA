@@ -365,3 +365,25 @@ test('closed tournament remains readable but has no application action', async (
   await expect(page.locator('#openTournamentApplication')).toHaveCount(0);
   await expect(page.locator('[data-tournament-tab="overview"]')).toHaveClass(/active/);
 });
+
+
+test('ordinary team members can open their team workspace from the public team profile', async ({ page }) => {
+  await page.route('**/api/v1/teams?id=7', route => route.fulfill({ json: { data: [{
+    id: 7, name: 'MERCY PRIME', tag: 'MPR', region: 'EU', status: 'active',
+    captain_name: 'TeamCaptain', is_captain: false, is_member: true,
+    roster: [{ id: 11, nickname: 'TeamCaptain', role: 'JUNGLE', roster_role: 'captain' }],
+    stats: { matches_played: 0, wins: 0, losses: 0 }, tournaments: []
+  }] } }));
+  await page.goto('/#/team/7');
+  await expect(page.locator('.team-manage-link')).toContainText('МОЯ КОМАНДА');
+  await expect(page.locator('.team-manage-link')).toHaveAttribute('href', '#/teams');
+});
+
+test('team settings update endpoint is captain-only and audited', () => {
+  const api = fs.readFileSync(path.join(process.cwd(), 'functions/api/v1/teams.js'), 'utf8');
+  expect(api).toContain('team.is_member');
+  expect(api).toContain('is_member: Boolean(membership)');
+  expect(api).toContain('Изменять настройки команды может только её капитан.');
+  expect(api).toContain('UPDATE teams SET name=?,tag=?,region=?,logo_url=?,updated_at=?');
+  expect(api).toContain('"team_updated"');
+});
