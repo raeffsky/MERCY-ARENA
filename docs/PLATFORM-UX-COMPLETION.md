@@ -88,6 +88,10 @@ Verified gaps or mismatches:
 - Tournament prize was a legacy text field without a currency column. The branch adds explicit RUB/DIAMONDS metadata, shows the selected currency, and leaves legacy values unclassified until an owner/editor selects their currency.
 - Tournament creation now includes a simple T1/T2/T3 tier selector, defaulting to T3.
 - The branch adds a tournament-scoped commentator role and a dedicated broadcast workspace. Commentators can update only the YouTube URL for tournaments where they are assigned; they do not inherit organizer or referee permissions.
+- The branch adds a dedicated My Tournaments page backed by the current user's team registrations, instead of sending that shortcut to the profile page.
+- Team profiles now distinguish captain, member, and visitor views; captains get an audited team-settings form, while members get a direct route into their own team workspace.
+- Player profiles now include tournament participation history and milestone badges derived only from verified match statistics.
+- The branch adds one rounded component override across index, match, and referee entry points; the tournament home cards use the actual poster URL and a branded fallback.
 - Registration uses email/password plus MLBB ID lookup. The current MLBB lookup is not an in-game verification-code delivery flow.
 
 ## 8. Engineering and delivery constraints
