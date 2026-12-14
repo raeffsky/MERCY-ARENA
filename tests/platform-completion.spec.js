@@ -47,7 +47,7 @@ test.describe('MERCY ARENA completion flows', () => {
     await expect(page.locator('#profileContent')).toContainText('Матчи игрока');
     await expect(page.locator('#profileContent a[href="#/team/7"]')).toBeVisible();
     await page.locator('[data-profile-tab="overview"]').click();
-    await expect(page.locator('#profileContent')).toContainText('ТУРНИРНЫЙ РЕЙТИНГ');
+    await expect(page.locator('#profileContent')).toContainText('СОРЕВНОВАТЕЛЬНЫЙ ПРОФИЛЬ');
     expect(documentRequests).toBe(1);
   });
 
