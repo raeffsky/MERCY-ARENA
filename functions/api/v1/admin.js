@@ -560,7 +560,7 @@ export async function onRequestPost({ request, env }) {
   if (resource === "tournaments" && payload.format && !FORMATS.has(payload.format)) return bad("Недопустимый формат турнира.");
   if (resource === "tournaments" && payload.tier && !["T1","T2","T3"].includes(payload.tier)) return bad("Недопустимый тир турнира.");
   if (resource === "tournaments" && payload.prize_currency && !["RUB","DIAMONDS"].includes(payload.prize_currency)) return bad("Недопустимая валюта призового фонда.");
-  if (resource === "tournaments" && payload.prize_pool != null && (!/^(?:0|[1-9]\\d{0,8})(?:\\.\\d{1,2})?$/.test(String(payload.prize_pool)) || Number(payload.prize_pool) <= 0)) return bad("Призовой фонд должен быть положительным числом до 999999999 с точностью до двух знаков.");
+  if (resource === "tournaments" && payload.prize_pool != null && (!/^(?:0|[1-9]\d{0,8})(?:\.\d{1,2})?$/.test(String(payload.prize_pool)) || Number(payload.prize_pool) <= 0)) return bad("Призовой фонд должен быть положительным числом до 999999999 с точностью до двух знаков.");
   if (resource === "tournaments" && payload.prize_pool != null && payload.prize_currency == null) return bad("Выбери валюту призового фонда.");
   if (payload.status && STATUSES[resource] && !STATUSES[resource].has(payload.status)) return bad("Недопустимый статус.");
   if (resource === "players" && payload.role && !["EXP","JUNGLE","MID","GOLD","ROAM","FLEX"].includes(payload.role)) return bad("Недопустимая игровая роль.");
