@@ -1168,6 +1168,15 @@ hr,.divider{border-color:#38205b!important}
 
 /* Keep the original MERCY ARENA mark, recolored to the purple brand accent. */
 .brandmark{filter:hue-rotate(235deg) saturate(1.7) drop-shadow(0 0 9px #a855f755)}
+
+/* MERCY ARENA unified rounded component language */
+:root{--ma-radius-control:14px;--ma-radius-card:20px;--ma-radius-hero:26px}
+button,.btn,.field,input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea{border-radius:var(--ma-radius-control)!important}
+.panel,.tile,.empty,.step,.admin-panel,.admin-stat,.ma-tournament-card,.tournament-list-card,.tournament-detail,.team-workspace-card,.team-create-card,.team-profile-hero,.team-stat-card,.team-member-card,.profile-card,.notification-panel,.player-dialog-card,.org-tournament-card,.season-feature,.season-slide,.home-match-row,.team-tournament-row,.team-invite-line,.commentator-broadcast-form{border-radius:var(--ma-radius-card)!important}
+.ma-hero,.hero,.hero-card,.arena-visual,.hero-cta{border-radius:var(--ma-radius-hero)!important;clip-path:none!important}
+.tournament-list-art,.tournament-detail-poster,.tournament-detail-poster-image,.ma-tournament-art,.team-profile-logo,.team-member-avatar,.player-avatar{border-radius:16px}
+.ma-tournament-card,.tournament-list-card,.team-profile-hero,.team-workspace-card,.team-create-card,.admin-panel,.profile-card{overflow:hidden}
+
 </style>
 </head>
 <body>
