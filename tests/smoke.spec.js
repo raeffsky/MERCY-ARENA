@@ -241,7 +241,7 @@ test.describe('MERCY ARENA public shell', () => {
     await expect(page.locator('#homePersonalCenter')).toBeVisible();
     await expect(page.locator('#homePersonalCenter')).toContainText('PendingPlayer');
     await expect(page.locator('#homePersonalCenter')).toContainText('отправлен на проверку');
-    await expect(page.locator('#homePersonalCenter a[href="#/my-profile"]')).toBeVisible();
+    await expect(page.locator('#homePersonalCenter a[href="#/my-profile"]').first()).toBeVisible();
   });
 
   test('player account exposes logout and clears the session', async ({ page }) => {
@@ -288,7 +288,7 @@ test.describe('MERCY ARENA public shell', () => {
     await expect(page.locator('#profileLevel')).toHaveText('27');
     await expect(page.locator('#profileKda')).toHaveText('75%');
     await expect(page.locator('#profileContent')).toContainText('Поражения');
-    await expect(page.locator('#profileContent')).toContainText('Игровая статистика MLBB пока не подключена');
+    await expect(page.locator('#profileContent')).toContainText('Внутриигровая статистика MLBB пока не подключена');
     await page.locator('[data-profile-tab="achievements"]').click();
     await expect(page.locator('#profileContent')).toContainText('Сильная серия');
     await page.locator('[data-profile-tab="history"]').click();
