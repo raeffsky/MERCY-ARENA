@@ -402,3 +402,22 @@ test('tournament metadata and commentator schema migrations preserve legacy reco
   expect(commentatorMigration).toContain("'commentator'");
   expect(commentatorMigration).toContain("SELECT tournament_id,user_id,staff_role,granted_by,granted_at FROM tournament_staff");
 });
+
+
+test('My tournaments shortcut opens the authenticated team participation list', async ({ page }) => {
+  let requested = false;
+  await page.route('**/api/v1/my-tournaments', async route => {
+    requested = true;
+    await route.fulfill({ json: { data: [{
+      id: 991, title: 'MERCY TEAM CUP', status: 'published', format: 'single_elimination',
+      tier: 'T3', starts_at: '2026-12-22T12:00:00Z', prize_pool: '5000',
+      prize_currency: 'RUB', registration_status: 'approved', team_name: 'MERCY PRIME',
+      team_tag: 'MPR', matches_count: 3
+    }] } });
+  });
+  await page.goto('/#/my-tournaments');
+  await expect(page.locator('#myTournamentsRoot')).toContainText('MERCY TEAM CUP');
+  await expect(page.locator('#myTournamentsRoot')).toContainText('MERCY PRIME');
+  await expect(page.locator('#myTournamentsRoot')).toContainText('5000 ₽');
+  expect(requested).toBe(true);
+});
