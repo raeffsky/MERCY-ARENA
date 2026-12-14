@@ -631,6 +631,7 @@ export async function onRequestPost({ request, env }) {
   if (!recordId || !Object.keys(payload).length) return bad("Укажите ID и поля для изменения.");
   const before = await getById(env.DB, config.table, recordId);
   if (!before) return bad("Запись не найдена.", 404);
+  if (resource === "news" && payload.status === "published" && !payload.published_at) payload.published_at = before.published_at || now();
   if (resource === "tournaments" && (payload.status === "published" || payload.status === "active") && !before.published_at) payload.published_at = now();
   if (resource === "matches" && (payload.status === "completed" || before.status === "completed")) {
     if (before.status === "completed") {
