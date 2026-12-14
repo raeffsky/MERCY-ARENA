@@ -53,6 +53,41 @@ test.describe('MERCY ARENA public shell', () => {
     await expect(row).toHaveAttribute('href', '/match.html?id=902');
   });
 
+  test('homepage presents upcoming matches immediately after upcoming tournaments and routes news correctly', async ({ page }) => {
+    await page.route('**/api/v1/me', route => route.fulfill({ json: { authenticated: false, account: null, roles: [], access: 'guest' } }));
+    await page.route('**/api/v1/seasons**', route => route.fulfill({ json: { data: [] } }));
+    await page.route('**/api/v1/tournaments**', route => route.fulfill({ json: { data: [] } }));
+    await page.route('**/api/v1/matches**', route => route.fulfill({ json: { data: [] } }));
+    await page.route('**/api/v1/teams**', route => route.fulfill({ json: { data: [] } }));
+    await page.route('**/api/v1/circuit/ranking**', route => route.fulfill({ json: { data: [] } }));
+    await page.goto('/#/home');
+    const order = await page.locator('#app').evaluate(root => {
+      const tournaments = root.querySelector('#homeFeaturedTournaments')?.closest('section');
+      const matches = root.querySelector('#homeMatches')?.closest('section');
+      return tournaments && matches ? tournaments.compareDocumentPosition(matches) : 0;
+    });
+    expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await page.locator('#homeArenaNews').click();
+    await expect(page).toHaveURL(/#\\/news$/);
+    await expect(page.locator('#app')).toContainText('НОВОСТИ И СОБЫТИЯ');
+  });
+
+  test('closed tournament opens its overview instead of participation instructions', async ({ page }) => {
+    await page.route('**/api/v1/tournaments?id=7788', route => route.fulfill({ json: { data: [{
+      id: 7788, title: 'Closed Cup', description: 'Public tournament overview.', format: 'single_elimination',
+      status: 'published', registration_close_at: '2020-01-01T00:00:00Z', prize_pool: '5000',
+      prize_currency: 'RUB', tier: 'T3', registered_teams_list: [], occupied_slots: 0
+    }] } }));
+    await page.route('**/api/v1/matches?tournament_id=7788', route => route.fulfill({ json: { data: [] } }));
+    await page.goto('/#/tournament/7788');
+    await expect(page.locator('[data-tournament-tab="overview"]')).toHaveClass(/active/);
+    await expect(page.locator('[data-tournament-tab="how"]')).toHaveCount(0);
+    await expect(page.locator('#tournamentTabContent')).toContainText('Public tournament overview.');
+    await expect(page.locator('#tournamentApplyMount')).toBeEmpty();
+    await expect(page.locator('.tournament-facts')).toContainText('T3');
+    await expect(page.locator('.tournament-facts')).toContainText('5000 ₽');
+  });
+
   test('match bracket cards show context and open the dedicated match room', async ({ page }) => {
     await page.route('**/api/v1/tournaments**', route => route.fulfill({ json: { data: [
       { id: 71, title: 'MERCY SEASON CUP', status: 'published' }
