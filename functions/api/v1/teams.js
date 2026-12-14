@@ -102,4 +102,4 @@ export async function onRequestPut({ request, env }) {
     return json({ error: { code: "TEAM_UPDATE_FAILED", message: "Не удалось сохранить настройки команды." } }, 500);
   }
 }
-export function onRequestDelete() { return methodNotAllowed("GET, POST"); }
+export function onRequestDelete() { return methodNotAllowed("GET, POST, PUT"); }
