@@ -40,7 +40,7 @@ function bad(message, status = 400) {
 }
 function cleanValue(field, value) {
   const integerFields = new Set(["id","prize_pool","max_teams","round_number","match_number","score_a","score_b","season_number","organizer_id","checkin_required"]);
-  const nullableFields = new Set(["description","summary","body","cover_url","region","logo_url","poster_url","stream_url","image_url","prize_pool","captain_id","organizer_id","max_teams","registration_open_at","registration_close_at","starts_at","ends_at","checkin_open_at","checkin_close_at","rules_url","season_id","role","team_id","scheduled_at","team_a_id","team_b_id","score_a","score_b","winner_team_id"]);
+  const nullableFields = new Set(["description","cover_url","region","logo_url","poster_url","stream_url","image_url","prize_pool","captain_id","organizer_id","max_teams","registration_open_at","registration_close_at","starts_at","ends_at","checkin_open_at","checkin_close_at","rules_url","season_id","role","team_id","scheduled_at","team_a_id","team_b_id","score_a","score_b","winner_team_id"]);
   if (value === "" && nullableFields.has(field)) return null;
   if (integerFields.has(field)) {
     if (value === null && nullableFields.has(field)) return null;
