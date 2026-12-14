@@ -612,7 +612,7 @@ export async function onRequestPost({ request, env }) {
   }
   const required = {
     tournaments:["title","format"], teams:["name","tag"], players:["user_id","game_id","nickname"],
-    matches:["tournament_id","round_number","match_number"], seasons:["title","season_number","starts_at","ends_at"]
+    matches:["tournament_id","round_number","match_number"], seasons:["title","season_number","starts_at","ends_at"], news:["title","summary","category","status"]
   }[resource];
   if (resource === "news" && action === "create") { payload.created_at = now(); payload.updated_at = now(); }
   if (action === "create") {
