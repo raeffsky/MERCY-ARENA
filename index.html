@@ -1783,8 +1783,7 @@ if(featuredRoot){
   return '<article class="ma-tournament-card"><a class="ma-tournament-art" href="#/tournament/'+encodeURIComponent(t.id)+'">'+(poster?'<img class="ma-tournament-poster" src="'+esc(poster)+'" alt="'+esc(t.title)+'" loading="lazy">':'<img src="public/assets/brand/mercy-mark.png" alt="" class="ma-tournament-fallback">')+'<span>MOBILE LEGENDS<br>BANG BANG</span></a><div class="ma-tournament-info"><span class="ma-live-pill"><i></i>'+(t.status==='active'?'Онлайн':'Регистрация')+'</span><h3>'+esc(t.title)+'</h3><div class="ma-tournament-meta"><span><iconify-icon icon="mdi:calendar"></iconify-icon>'+esc(date)+'</span><span><iconify-icon icon="mdi:account-group"></iconify-icon>'+esc(capacity)+'</span></div><a class="ma-register" href="#/tournament/'+encodeURIComponent(t.id)+'">Подробнее <iconify-icon icon="mdi:arrow-right"></iconify-icon></a></div>'+prize+'</article>';
  }).join(''):'<div class="ma-empty">Пока нет опубликованных турниров. Новые соревнования появятся здесь после публикации организатором.</div>';
 }
-var newsRoot=document.getElementById('homeArenaNews'),featuredSeason=seasons.find(function(x){return x.status==='active'})||seasons[0];
-if(newsRoot&&featuredSeason){newsRoot.href='#/season/'+encodeURIComponent(featuredSeason.id);newsRoot.querySelector('.ma-news-copy b').textContent=featuredSeason.title;newsRoot.querySelector('.ma-news-copy span').textContent='Сезон '+(featuredSeason.season_number||'')+' · следи за календарём, турнирами и итогами соревнований.'}
+var newsRoot=document.getElementById('homeArenaNews');
 
 if(seasons.length){
 var seasonIndex=0,seasonPointerStart=0,seasonDragX=0,seasonDragging=false,seasonWidth=0;
