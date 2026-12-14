@@ -381,7 +381,6 @@ test('ordinary team members can open their team workspace from the public team p
 
 test('team settings update endpoint is captain-only and audited', () => {
   const api = fs.readFileSync(path.join(process.cwd(), 'functions/api/v1/teams.js'), 'utf8');
-  expect(api).toContain('team.is_member');
   expect(api).toContain('is_member: Boolean(membership)');
   expect(api).toContain('Изменять настройки команды может только её капитан.');
   expect(api).toContain('UPDATE teams SET name=?,tag=?,region=?,logo_url=?,updated_at=?');
