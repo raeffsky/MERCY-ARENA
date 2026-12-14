@@ -75,7 +75,7 @@ export async function onRequestPut({ request, env }) {
   let body;
   try { body = await request.json(); } catch { return json({ error: { code: "INVALID_JSON", message: "Некорректные данные команды." } }, 400); }
   const teamId = String(body.team_id || "").trim();
-  if (!/^\\d+$/.test(teamId)) return json({ error: { code: "INVALID_TEAM", message: "Укажи корректную команду." } }, 400);
+  if (!/^\d+$/.test(teamId)) return json({ error: { code: "INVALID_TEAM", message: "Укажи корректную команду." } }, 400);
   const before = await env.DB.prepare("SELECT * FROM teams WHERE id=? AND captain_id=? AND status='active' AND archived_at IS NULL LIMIT 1").bind(teamId,auth.user.id).first();
   if (!before) return json({ error: { code: "CAPTAIN_REQUIRED", message: "Изменять настройки команды может только её капитан." } }, 403);
   const name = String(body.name ?? before.name).trim().slice(0,40);
