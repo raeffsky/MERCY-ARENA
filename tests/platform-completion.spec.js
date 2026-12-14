@@ -312,6 +312,7 @@ test('featured tournament prize displays the selected currency instead of a fixe
   await page.route('**/api/v1/seasons**', route => route.fulfill({ json: { data: [] } }));
   await page.route('**/api/v1/tournaments**', route => route.fulfill({ json: { data: [{
     id: 780, title: 'MERCY DIAMOND CUP', status: 'published', tier: 'T2',
+    poster_url: 'https://cdn.example.test/mercy-diamond-cup.jpg',
     starts_at: '2026-12-20T12:00:00Z', max_teams: 8,
     prize_pool: '1500', prize_currency: 'DIAMONDS'
   }] } }));
@@ -322,6 +323,8 @@ test('featured tournament prize displays the selected currency instead of a fixe
   await page.goto('/#/home');
   const card = page.locator('#homeFeaturedTournaments .ma-tournament-card');
   await expect(card).toContainText('MERCY DIAMOND CUP');
+  await expect(card.locator('.ma-tournament-art img')).toHaveAttribute('src', 'https://cdn.example.test/mercy-diamond-cup.jpg');
+  await expect(card.locator('.ma-tier-label')).toHaveText('T2');
   await expect(card.locator('.ma-prize')).toContainText('1500 алмазов');
   await expect(card.locator('.ma-prize iconify-icon')).toHaveAttribute('icon', 'mdi:diamond-stone');
 });
