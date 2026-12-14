@@ -441,3 +441,15 @@ test('player profile shows real tournament history and milestones from verified 
   await expect(page.locator('#profileContent')).toContainText('Десятка');
   await expect(page.locator('#profileContent')).toContainText('Стабильная форма');
 });
+
+
+test('commentator role is included in staff assignment and does not become organizer access', () => {
+  const admin = fs.readFileSync(path.join(process.cwd(), 'functions/api/v1/admin.js'), 'utf8');
+  const me = fs.readFileSync(path.join(process.cwd(), 'functions/api/v1/me.js'), 'utf8');
+  const broadcasts = fs.readFileSync(path.join(process.cwd(), 'functions/api/v1/broadcasts.js'), 'utf8');
+  expect(admin).toContain('["organizer","admin","referee","observer","commentator"].includes(staffRole)');
+  expect(me).toContain("staff_role='commentator'");
+  expect(me).toContain('has_commentator_access: !!assignedCommentator');
+  expect(broadcasts).toContain("s.staff_role='commentator'");
+  expect(broadcasts).not.toContain("staff_role IN ('organizer','admin','commentator')");
+});
