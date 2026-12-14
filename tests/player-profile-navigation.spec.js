@@ -3,8 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 test('home page puts matches after tournaments and sends My Tournaments to its own page', async ({ page }) => {
-  await page.route('**/api/v1/me', route => route.fulfill({ json: { authenticated: false, account: null, roles: [] } }));
   await page.route('**/api/v1/**', route => route.fulfill({ json: { data: [] } }));
+  await page.route('**/api/v1/me', route => route.fulfill({ json: { authenticated: false, account: null, roles: [] } }));
   await page.goto('/#/home');
   const order = await page.evaluate(() => {
     const tournaments = document.querySelector('#homeFeaturedTournaments').closest('section');
