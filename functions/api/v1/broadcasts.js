@@ -57,7 +57,10 @@ export async function onRequestGet({request,env}){
       const {results:all}=await env.DB.prepare("SELECT id,title,status,published_at,organizer_id FROM tournaments WHERE published_at IS NOT NULL AND status IN ('published','active') ORDER BY starts_at ASC,id DESC LIMIT 100").all();
       for(const t of all||[]){
         const p=await tournamentAccess(env.DB,user,t,env);
-        if(p.can_manage)manageable_tournaments.push({id:t.id,title:t.title});
+        if(p.can_manage){
+          const {results:commentators}=await env.DB.prepare("SELECT s.user_id,u.display_name,u.email FROM tournament_staff s JOIN users u ON u.id=s.user_id WHERE s.tournament_id=? AND s.staff_role='commentator' ORDER BY u.display_name,u.email").bind(t.id).all();
+          manageable_tournaments.push({id:t.id,title:t.title,commentators:commentators||[]});
+        }
       }
     }
     return json({data,manageable_tournaments},200,{"Cache-Control":"no-store"});
@@ -97,8 +100,9 @@ export async function onRequestPost({request,env}){
         .bind(tournamentId,title,platform,streamUrl,scheduledAt,commentatorId,auth.user.id,timestamp,timestamp).run();
       const id=Number(inserted.meta?.last_row_id);
       await env.DB.prepare("INSERT INTO audit_events (id,actor_id,action,entity_type,entity_id,after_json) VALUES (?,?,'broadcast_created','broadcast',?,?)")
-        .bind(await createAuditEventId(env.DB),auth.user.id,String(id),JSON.stringify({tournament_id:tournamentId,title,platform,status:"scheduled"})).run();
-      return json({data:{id,tournament_id:tournamentId,title,platform,stream_url:streamUrl,scheduled_at:scheduledAt,status:"scheduled"}},201);
+        .bind(await createAuditEventId(env.DB),auth.user.id,String(id),JSON.stringify({tournament_id:tournamentId,title,platform,status:"scheduled",commentator_user_id:commentatorId})).run();
+      if(commentatorId)await env.DB.prepare("INSERT INTO notifications (user_id,type,title,message,link,entity_type,entity_id) VALUES (?,'broadcast_assignment','Тебя назначили комментатором','Тебе назначили эфир «'+title+'». Открой раздел трансляций.','/#/broadcasts','broadcast',?)").bind(commentatorId,String(id)).run();
+      return json({data:{id,tournament_id:tournamentId,title,platform,stream_url:streamUrl,scheduled_at:scheduledAt,status:"scheduled",commentator_user_id:commentatorId}},201);
     }
     if(action==="update"){
       const id=String(body.id||"").trim();
