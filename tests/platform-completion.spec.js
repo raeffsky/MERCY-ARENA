@@ -306,6 +306,7 @@ test('home places nearest matches directly after upcoming tournaments and uses M
 
 
 test('featured tournament prize displays the selected currency instead of a fixed diamond icon', async ({ page }) => {
+  await page.route('https://cdn.example.test/**', route => route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/b2cAAAAASUVORK5CYII=', 'base64') }));
   await page.route('**/api/v1/me', route => route.fulfill({ json: {
     authenticated: false, account: null, roles: [], access: 'guest'
   } }));
