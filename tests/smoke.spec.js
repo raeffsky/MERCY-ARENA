@@ -67,7 +67,7 @@ test.describe('MERCY ARENA public shell', () => {
       const matches = root.querySelector('#homeMatches')?.closest('section');
       return tournaments && matches ? tournaments.compareDocumentPosition(matches) : 0;
     });
-    expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(order & 4).toBeTruthy();
     await page.locator('#homeArenaNews').click();
     await expect(page).toHaveURL(/#\/news$/);
     await expect(page.locator('#app')).toContainText('НОВОСТИ И СОБЫТИЯ');
@@ -241,7 +241,7 @@ test.describe('MERCY ARENA public shell', () => {
     await expect(page.locator('#homePersonalCenter')).toBeVisible();
     await expect(page.locator('#homePersonalCenter')).toContainText('PendingPlayer');
     await expect(page.locator('#homePersonalCenter')).toContainText('отправлен на проверку');
-    await expect(page.getByRole('link', { name: 'Мой профиль' })).toBeVisible();
+    await expect(page.locator('#homePersonalCenter a[href="#/my-profile"]')).toBeVisible();
   });
 
   test('player account exposes logout and clears the session', async ({ page }) => {
