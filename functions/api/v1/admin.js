@@ -516,6 +516,10 @@ export async function onRequestPost({ request, env }) {
     const duplicate = await env.DB.prepare("SELECT id FROM seasons WHERE season_number=? AND (? IS NULL OR id!=?) LIMIT 1").bind(number, id == null ? null : String(id), id == null ? null : String(id)).first();
     if (duplicate) return bad("Этот номер сезона уже занят. Укажи другой номер.", 409);
   }
+  if (resource === "tournaments") {
+    if (payload.prize_currency != null && !PRIZE_CURRENCIES.has(payload.prize_currency)) return bad("Выбери валюту призового фонда: рубли или алмазы.");
+    if (payload.tier != null && !TOURNAMENT_TIERS.has(payload.tier)) return bad("Выбери тир турнира T1, T2 или T3.");
+  }
   if (resource === "tournaments" && payload.season_id != null) {
     const season = await env.DB.prepare("SELECT id FROM seasons WHERE id=?").bind(payload.season_id).first();
     if (!season) return bad("Сезон с ID " + payload.season_id + " не найден. Сначала создайте сезон во вкладке «Сезоны» и укажите его реальный ID.");
