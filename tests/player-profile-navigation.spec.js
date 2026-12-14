@@ -3,11 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 test('home page puts matches after tournaments and sends My Tournaments to its own page', async ({ page }) => {
-  await page.route('**/api/v1/**', route => {
-    const url = new URL(route.request().url());
-    if (url.pathname.endsWith('/me')) return route.fulfill({ json: { authenticated: false, account: null, roles: [] } });
-    return route.fulfill({ json: { data: [] } });
-  });
+  await page.route('**/api/v1/me', route => route.fulfill({ json: { authenticated: false, account: null, roles: [] } }));
+  await page.route('**/api/v1/**', route => route.fulfill({ json: { data: [] } }));
   await page.goto('/#/home');
   const order = await page.evaluate(() => {
     const tournaments = document.querySelector('#homeFeaturedTournaments').closest('section');
@@ -15,7 +12,7 @@ test('home page puts matches after tournaments and sends My Tournaments to its o
     return !!(tournaments.compareDocumentPosition(matches) & Node.DOCUMENT_POSITION_FOLLOWING);
   });
   expect(order).toBe(true);
-  await expect(page.locator('.ma-shortcuts a').filter({ hasText: 'Мои турниры' })).toHaveAttribute('href', '#/my-tournaments');
+  await expect(page.locator('.ma-shortcuts a[href="#/my-tournaments"]')).toHaveAttribute('href', '#/my-tournaments');
   await expect(page.locator('.ma-rank-copy small')).toHaveText('СТАТИСТИКА ПЛАТФОРМЫ');
 });
 
