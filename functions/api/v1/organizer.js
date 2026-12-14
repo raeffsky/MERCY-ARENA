@@ -6,6 +6,8 @@ const FORMATS = new Set(["single_elimination","double_elimination","round_robin"
 const TIERS = new Set(["T1","T2","T3"]);
 const PRIZE_CURRENCIES = new Set(["RUB","DIAMONDS"]);
 const validPrizeAmount = value => value == null || value === "" || (/^(?:0|[1-9]\d{0,8})(?:\.\d{1,2})?$/.test(String(value).trim()) && Number(value) > 0);
+async function hasTournamentColumn(db,name){const {results=[]}=await db.prepare("PRAGMA table_info(tournaments)").all();return results.some(column=>column.name===name)}
+async function requirePrizeMetadataSchema(db){return await hasTournamentColumn(db,"tier")&&await hasTournamentColumn(db,"prize_currency")}
 const now = () => new Date().toISOString();
 const fail = (code, message, status=400) => json({error:{code,message}},status);
 const isHttpsUrl = (value) => {
@@ -90,6 +92,7 @@ export async function onRequestPost({request,env}) {
   const data=body?.data&&typeof body.data==="object"?body.data:{};
   try {
     if(action==="create_tournament"){
+      if(!await requirePrizeMetadataSchema(env.DB))return fail("SCHEMA_MIGRATION_REQUIRED","Сначала нужно применить миграцию метаданных турнира. Код безопасен, но создание турнира временно недоступно.",503);
       if(!auth.owner&&!auth.user.roles.includes("organizer"))return fail("STAFF_CANNOT_CREATE_TOURNAMENT","Назначенный персонал может управлять только своими турнирами.",403);
       const title=String(data.title||"").trim().slice(0,120);
       const format=String(data.format||"");
@@ -128,6 +131,7 @@ export async function onRequestPost({request,env}) {
       return json({data:after},201);
     }
     if(action==="update_tournament"){
+      if(!await requirePrizeMetadataSchema(env.DB))return fail("SCHEMA_MIGRATION_REQUIRED","Сначала нужно применить миграцию метаданных турнира. Редактирование временно недоступно.",503);
       const id=String(body.id||"").trim();
       if(!id)return fail("INVALID_TOURNAMENT","Укажи ID турнира.");
       const before=await ownedTournament(env.DB,id,auth.user,auth.owner);
