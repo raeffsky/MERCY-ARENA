@@ -80,19 +80,19 @@ Already present in the repository:
 - Tournament poster upload/cropping, prize_pool text, and optional YouTube stream URL.
 - Organizer and referee workspaces, tournament staff assignments, check-in, match rooms, result submissions and confirmation, bracket progression, and ranking/circuit systems.
 
-Verified gaps or mismatches:
-- The tournament page currently initializes the How to play tab instead of Overview.
-- Home shortcuts label the profile route as Settings.
-- The home match section is below the season block instead of directly after upcoming tournaments.
-- The home news card previously linked to Seasons. The branch now points it to a dedicated events feed assembled from published tournaments, seasons, and matches. Editorial articles still need their own content model if a true newsroom is required.
-- Tournament prize was a legacy text field without a currency column. The branch adds explicit RUB/DIAMONDS metadata, shows the selected currency, and leaves legacy values unclassified until an owner/editor selects their currency.
-- Tournament creation now includes a simple T1/T2/T3 tier selector, defaulting to T3.
-- The branch adds a tournament-scoped commentator role and a dedicated broadcast workspace. Commentators can update only the YouTube URL for tournaments where they are assigned; they do not inherit organizer or referee permissions.
-- The branch adds a dedicated My Tournaments page backed by the current user's team registrations, instead of sending that shortcut to the profile page.
-- Team profiles now distinguish captain, member, and visitor views; captains get an audited team-settings form, while members get a direct route into their own team workspace.
-- Player profiles now include tournament participation history and milestone badges derived only from verified match statistics.
-- The branch adds one rounded component override across index, match, and referee entry points; the tournament home cards use the actual poster URL and a branded fallback.
-- Registration uses email/password plus MLBB ID lookup. The current MLBB lookup is not an in-game verification-code delivery flow.
+Resolved in this branch:
+- Tournament details now open on Overview by default.
+- The home shortcut now says My profile instead of Settings.
+- Nearest matches now appear directly after upcoming tournaments.
+- My tournaments opens a dedicated page backed by the current user's team registrations.
+- News / All events opens a feed assembled from published tournaments, seasons, and matches instead of redirecting to Seasons. Editorial articles still need their own content model if a full newsroom is required.
+- Tournament cards render their real poster URL with a branded fallback, accurate registration state, tier, and currency-aware prize display.
+- Tournament creation and editing include T1/T2/T3 tier and RUB/DIAMONDS prize currency. Legacy prize values remain unclassified until an owner/editor explicitly selects a currency.
+- A tournament-scoped commentator role and broadcast workspace allow assigned commentators to update only their tournament's YouTube URL; no organizer or referee powers are inherited.
+- Team profiles distinguish captain, member, and visitor views. Captains get an audited team-settings form; ordinary members get their own team workspace.
+- Player profiles include tournament participation history and milestone badges derived only from verified match statistics.
+- A rounded component override is applied across index, match, and referee entry points.
+- Registration still uses email/password plus MLBB ID lookup. The current lookup is not an in-game verification-code delivery flow.
 
 ## 8. Engineering and delivery constraints
 
