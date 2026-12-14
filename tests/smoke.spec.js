@@ -73,6 +73,22 @@ test.describe('MERCY ARENA public shell', () => {
     await expect(page.locator('#app')).toContainText('НОВОСТИ И СОБЫТИЯ');
   });
 
+  test('newsroom lists published posts and opens a full article', async ({ page }) => {
+    await page.route('**/api/v1/news?limit=100', route => route.fulfill({ json: { data: [{
+      id: 501, title: 'MERCY ARENA OPEN CUP', summary: 'Регистрация на первый турнир платформы.',
+      body: 'Открываем регистрацию. Следи за расписанием и результатами.',
+      category: 'tournament', cover_url: null, published_at: '2026-12-14T10:00:00Z'
+    }] } }));
+    await page.route('**/api/v1/tournaments?limit=100', route => route.fulfill({ json: { data: [] } }));
+    await page.route('**/api/v1/seasons?limit=100', route => route.fulfill({ json: { data: [] } }));
+    await page.goto('/#/news');
+    await expect(page.locator('#newsFeed')).toContainText('MERCY ARENA OPEN CUP');
+    await page.locator('#newsFeed a[href="#/news/501"]').click();
+    await expect(page).toHaveURL(/#\\/news\\/501$/);
+    await expect(page.locator('#newsFeed')).toContainText('Открываем регистрацию.');
+    await expect(page.locator('#newsFeed')).toContainText('Все новости');
+  });
+
   test('closed tournament opens its overview instead of participation instructions', async ({ page }) => {
     await page.route('**/api/v1/tournaments?id=7788', route => route.fulfill({ json: { data: [{
       id: 7788, title: 'Closed Cup', description: 'Public tournament overview.', format: 'single_elimination',
