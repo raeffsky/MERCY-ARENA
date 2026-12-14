@@ -15,6 +15,7 @@ const TABLES = {
 const FORMATS = new Set(["single_elimination","double_elimination","round_robin"]);
 const PRIZE_CURRENCIES = new Set(["RUB","DIAMONDS"]);
 const TOURNAMENT_TIERS = new Set(["T1","T2","T3"]);
+const NEWS_CATEGORIES = new Set(["announcement","tournament","result","platform"]);
 const STATUSES = {
   tournaments: new Set(["draft","published","active","completed","cancelled"]),
   teams: new Set(["active","inactive","dissolved"]),
@@ -517,6 +518,11 @@ export async function onRequestPost({ request, env }) {
     if (!Number.isSafeInteger(number) || number < 1) return bad("Номер сезона должен быть целым числом от 1.");
     const duplicate = await env.DB.prepare("SELECT id FROM seasons WHERE season_number=? AND (? IS NULL OR id!=?) LIMIT 1").bind(number, id == null ? null : String(id), id == null ? null : String(id)).first();
     if (duplicate) return bad("Этот номер сезона уже занят. Укажи другой номер.", 409);
+  }
+  if (resource === "news") {
+    if (payload.category != null && !NEWS_CATEGORIES.has(payload.category)) return bad("Выбери категорию новости.");
+    if (payload.status === "published" && !payload.published_at) payload.published_at = now();
+    if (payload.title != null && payload.title.trim().length < 3) return bad("Заголовок новости должен содержать минимум 3 символа.");
   }
   if (resource === "tournaments") {
     if (payload.prize_currency != null && !PRIZE_CURRENCIES.has(payload.prize_currency)) return bad("Выбери валюту призового фонда: рубли или алмазы.");
