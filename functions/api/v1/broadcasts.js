@@ -10,7 +10,7 @@ const statuses=new Set(["draft","scheduled","live","ended","cancelled"]);
 function validStreamUrl(value,platform){
   try{
     const url=new URL(String(value||"").trim());
-    if(url.protocol!=="https:")return false;
+    if(url.protocol!=="https:"||url.username||url.password||String(value||"").length>2048)return false;
     const host=url.hostname.toLowerCase().replace(/^www\./,"");
     if(platform==="youtube")return host==="youtube.com"||host==="youtu.be"||host==="youtube-nocookie.com";
     if(platform==="twitch")return host==="twitch.tv"||host==="player.twitch.tv";
@@ -87,7 +87,9 @@ export async function onRequestPost({request,env}){
       const permissions=await tournamentAccess(env.DB,auth.user,tournament,env);
       if(!permissions.can_manage)return fail("BROADCAST_MANAGER_REQUIRED","Создавать эфиры может организатор турнира.",403);
       if(!tournament.published_at||!["published","active"].includes(tournament.status))return fail("TOURNAMENT_NOT_ACTIVE","Эфир можно создать только для опубликованного турнира.",409);
-      const title=String(body.title||"").trim().slice(0,120),platform=String(body.platform||"youtube"),streamUrl=String(body.stream_url||"").trim(),scheduledAt=body.scheduled_at?new Date(body.scheduled_at).toISOString():null;
+      const title=String(body.title||"").trim().slice(0,120),platform=String(body.platform||"youtube"),streamUrl=String(body.stream_url||"").trim();
+      let scheduledAt=null;
+      if(body.scheduled_at){const scheduledDate=new Date(body.scheduled_at);if(Number.isNaN(scheduledDate.getTime()))return fail("INVALID_SCHEDULE","Укажи корректную дату и время эфира.");scheduledAt=scheduledDate.toISOString();}
       if(title.length<2)return fail("INVALID_TITLE","Укажи название эфира.");
       if(!platforms.has(platform)||!validStreamUrl(streamUrl,platform))return fail("INVALID_STREAM_URL","Проверь платформу и HTTPS-ссылку на трансляцию.");
       const commentatorId=body.commentator_user_id?String(body.commentator_user_id):null;
@@ -116,7 +118,11 @@ export async function onRequestPost({request,env}){
       const platform=commentatorOnly?before.platform:String(body.platform??before.platform);
       const streamUrl=String(body.stream_url??before.stream_url).trim();
       const status=String(body.status??before.status);
-      const scheduledAt=commentatorOnly?before.scheduled_at:(body.scheduled_at===undefined?before.scheduled_at:(body.scheduled_at?new Date(body.scheduled_at).toISOString():null));
+      let scheduledAt=before.scheduled_at;
+      if(!commentatorOnly&&body.scheduled_at!==undefined){
+        if(!body.scheduled_at)scheduledAt=null;
+        else{const scheduledDate=new Date(body.scheduled_at);if(Number.isNaN(scheduledDate.getTime()))return fail("INVALID_SCHEDULE","Укажи корректную дату и время эфира.");scheduledAt=scheduledDate.toISOString();}
+      }
       if(commentatorOnly&&body.commentator_user_id!==undefined)return fail("COMMENTATOR_SCOPE","Комментатор не может менять назначение персонала.",403);
       if(commentatorOnly&&!["live","ended","scheduled"].includes(status))return fail("COMMENTATOR_SCOPE","Комментатор может начать, завершить или вернуть эфир в расписание.",403);
       if(title.length<2||!platforms.has(platform)||!statuses.has(status)||!validStreamUrl(streamUrl,platform))return fail("INVALID_BROADCAST","Проверь название, платформу, статус и HTTPS-ссылку.");
