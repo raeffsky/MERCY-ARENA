@@ -123,6 +123,7 @@ export async function onRequestPost({ request, env }) {
       if (!tournamentId || !/^\d+$/.test(tournamentId) || !userId) return bad("Укажи турнир и аккаунт.");
       if (typeof enabled !== "boolean") return bad("Укажи, нужно ли выдать или отозвать доступ.");
       if (enabled && !["organizer","admin","referee","observer","commentator"].includes(staffRole)) return bad("Некорректная роль персонала турнира.");
+      if (enabled && staffRole === "commentator") { const schema = await env.DB.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='tournament_staff'").first(); if (!String(schema?.sql||"").includes("commentator")) return bad("Сначала нужно применить миграцию роли комментатора.",503); }
       const tournament = await env.DB.prepare("SELECT id FROM tournaments WHERE id=? LIMIT 1").bind(tournamentId).first();
       if (!tournament) return bad("Турнир не найден.",404);
       const target = await env.DB.prepare("SELECT id,email FROM users WHERE id=? LIMIT 1").bind(userId).first();
@@ -509,6 +510,11 @@ export async function onRequestPost({ request, env }) {
       if (Object.prototype.hasOwnProperty.call(data, field)) payload[field] = cleanValue(field, data[field]);
     }
   } catch (error) { return bad(error.message); }
+  if (resource === "tournaments") {
+    const { results: columns = [] } = await env.DB.prepare("PRAGMA table_info(tournaments)").all();
+    const available = new Set(columns.map(column => column.name));
+    if (!available.has("tier") || !available.has("prize_currency")) return bad("Сначала нужно применить миграцию метаданных турнира.",503);
+  }
   if (action === "publish") {
     if (resource !== "tournaments") return bad("Публиковать можно только турниры.");
     payload.status = "published";
