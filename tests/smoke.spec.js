@@ -69,7 +69,7 @@ test.describe('MERCY ARENA public shell', () => {
     });
     expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await page.locator('#homeArenaNews').click();
-    await expect(page).toHaveURL(/#\\/news$/);
+    await expect(page).toHaveURL(/#\/news$/);
     await expect(page.locator('#app')).toContainText('НОВОСТИ И СОБЫТИЯ');
   });
 
@@ -89,7 +89,7 @@ test.describe('MERCY ARENA public shell', () => {
     await page.goto('/#/news');
     await expect(page.locator('#newsFeed')).toContainText('MERCY ARENA OPEN CUP');
     await page.locator('#newsFeed a[href="#/news/501"]').click();
-    await expect(page).toHaveURL(/#\\/news\\/501$/);
+    await expect(page).toHaveURL(/#\/news\\/501$/);
     await expect(page.locator('#newsFeed')).toContainText('Открываем регистрацию.');
     await expect(page.locator('#newsFeed')).toContainText('Все новости');
   });
