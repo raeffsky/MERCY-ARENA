@@ -25,7 +25,7 @@ test('all public entry points and brand mark use the violet palette', () => {
 
 test('main routes keep the violet visual tokens and shared navigation', async ({ page }) => {
   await page.goto('/#/home');
-  const routes = ['/home', '/tournaments', '/tournament/123', '/brackets', '/rankings', '/teams', '/team/123', '/players', '/player/123', '/seasons', '/season/123', '/crown', '/scout', '/championship', '/circuit-history', '/notifications', '/organizer', '/commentator', '/events', '/rules', '/about', '/my-profile'];
+  const routes = ['/home', '/tournaments', '/tournament/123', '/brackets', '/rankings', '/teams', '/team/123', '/players', '/player/123', '/seasons', '/season/123', '/crown', '/scout', '/championship', '/circuit-history', '/notifications', '/organizer', '/commentator', '/events', '/my-tournaments', '/rules', '/about', '/my-profile'];
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
