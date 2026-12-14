@@ -65,7 +65,7 @@ Rules:
 - The profile screen is the player's home for identity, verified MLBB identity, role, avatar, team, stats, tournament history, achievements, notifications, and account security/logout.
 - Public profile and private self-profile are two views of the same player identity. Private credentials, email, session details, and security controls must never be exposed on the public profile.
 - Keep the internal `users` identity and session model separate from the `players` game profile in the database. This is a security/data-model boundary, not a reason to show two disconnected profiles in the UI.
-- Registration and sign-in must have a reliable way to prove control of the MLBB identity. The current repository verifies MLBB ID + Server/Zone ID through a configured external lookup provider; it does not currently send a verification code into the MLBB game.
+- Registration and sign-in must have a reliable way to prove control of the MLBB identity. The current repository verifies MLBB ID + Server/Zone ID through a configured external lookup provider; it does not currently send a verification code into the MLBB game. The retrieved conversation history about private MLBB tournaments referred to tournament IDs/QR invitations and manual readiness checks, not an in-game account-verification code.
 - Do not remove the current secure login method or invent an in-game OTP flow. Before changing authentication to MLBB-only sign-in, verify the remembered provider/API and its supported proof-of-ownership flow, recovery path, rate limits, account-linking behavior, and production credentials. If the provider only performs profile lookup, it is not proof that the registrant owns the game account.
 - Avoid duplicate player profiles for the same game ID + server ID and provide a safe account-recovery/linking path.
 
@@ -84,10 +84,10 @@ Verified gaps or mismatches:
 - The tournament page currently initializes the How to play tab instead of Overview.
 - Home shortcuts label the profile route as Settings.
 - The home match section is below the season block instead of directly after upcoming tournaments.
-- The home news card links to Seasons and is populated from the active season; there is no dedicated editorial news API/table in the current tree.
-- Tournament prize is a legacy text field without a currency column; the featured card currently always renders a diamond icon.
-- Tournament creation currently has no T1/T2/T3 tier field.
-- The tournament staff enum currently supports organizer, admin, referee, observer; commentator is not a role yet.
+- The home news card previously linked to Seasons. The branch now points it to a dedicated events feed assembled from published tournaments, seasons, and matches. Editorial articles still need their own content model if a true newsroom is required.
+- Tournament prize was a legacy text field without a currency column. The branch adds explicit RUB/DIAMONDS metadata, shows the selected currency, and leaves legacy values unclassified until an owner/editor selects their currency.
+- Tournament creation now includes a simple T1/T2/T3 tier selector, defaulting to T3.
+- The branch adds a tournament-scoped commentator role and a dedicated broadcast workspace. Commentators can update only the YouTube URL for tournaments where they are assigned; they do not inherit organizer or referee permissions.
 - Registration uses email/password plus MLBB ID lookup. The current MLBB lookup is not an in-game verification-code delivery flow.
 
 ## 8. Engineering and delivery constraints
