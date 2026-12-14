@@ -111,7 +111,7 @@ export async function onRequestPost({request,env}) {
       const createdAt=now();
       const result=await env.DB.prepare(
         "INSERT INTO tournaments (title,description,game,region,format,status,max_teams,registration_open_at,registration_close_at,starts_at,ends_at,rules_url,season_id,organizer_id,published_at,poster_url,stream_url,prize_pool,tier,prize_currency,created_at,updated_at) "+
-        "VALUES (?,?, 'Mobile Legends: Bang Bang', ?,?,'draft',?,?,?,?,?,?,?,?,NULL,?,?,?,?,?,?)"
+        "VALUES (?,?, 'Mobile Legends: Bang Bang', ?,?,'draft',?,?,?,?,?,?,?,?,NULL,?,?,?,?,?,?,?)"
       ).bind(title,String(data.description||"").trim().slice(0,2000)||null,String(data.region||"").trim().slice(0,80)||null,format,maxTeams,
         dates.registration_open_at,dates.registration_close_at,dates.starts_at,dates.ends_at,
         data.rules_url?String(data.rules_url).trim():null,seasonId,auth.user.id,
