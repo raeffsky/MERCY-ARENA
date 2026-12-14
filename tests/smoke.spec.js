@@ -6,7 +6,7 @@ test.describe('MERCY ARENA public shell', () => {
     page.on('pageerror', error => runtimeErrors.push(error.message));
     await page.goto('/');
     await expect(page).toHaveTitle(/MERCY ARENA/);
-    await expect(page.locator('#app')).toContainText('СЕЗОНЫ И ТУРНИРЫ');
+    await expect(page.locator('#app')).toContainText('СЕЗОНЫ MERCY ARENA');
     await expect(page.locator('#homeMatches')).toBeVisible();
     await expect(page.locator('#homeRankings')).toBeVisible();
     await expect(page.locator('#homeMatches')).not.toContainText(/DEMO|Демо-матч|RAEFFSKY|NEXUS|VORTEX|HELLFIRE/);
@@ -184,7 +184,7 @@ test.describe('MERCY ARENA public shell', () => {
     await expect(page.locator('#homePersonalCenter')).toBeVisible();
     await expect(page.locator('#homePersonalCenter')).toContainText('PendingPlayer');
     await expect(page.locator('#homePersonalCenter')).toContainText('отправлен на проверку');
-    await expect(page.getByRole('link', { name: 'Мой профиль' })).toBeVisible();
+    await expect(page.locator('#homePersonalCenter').getByRole('link', { name: 'Мой профиль' })).toBeVisible();
   });
 
   test('player account exposes logout and clears the session', async ({ page }) => {
