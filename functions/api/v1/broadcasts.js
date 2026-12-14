@@ -59,7 +59,7 @@ export async function onRequestGet({request,env}){
         if(p.can_manage)manageable_tournaments.push({id:t.id,title:t.title});
       }
     }
-    return json({data,manageable_tournaments},{headers:{"Cache-Control":"no-store"}});
+    return json({data,manageable_tournaments},200,{"Cache-Control":"no-store"});
   }catch(error){
     console.error("MERCY broadcasts read failed:",error);
     return fail("BROADCASTS_READ_FAILED","Не удалось загрузить эфиры турниров.",500);
