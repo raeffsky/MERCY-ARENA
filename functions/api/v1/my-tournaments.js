@@ -12,10 +12,10 @@ export async function onRequestGet({ request, env }) {
       "r.status AS registration_status,r.submitted_at,tm.id AS team_id,tm.name AS team_name,tm.tag AS team_tag," +
       "(SELECT COUNT(*) FROM matches m WHERE m.tournament_id=t.id) AS matches_count " +
       "FROM tournament_registrations r JOIN tournaments t ON t.id=r.tournament_id AND t.published_at IS NOT NULL " +
-      "JOIN teams tm ON tm.id=r.team_id AND tm.status='active' AND tm.archived_at IS NULL " +
+      "JOIN teams tm ON tm.id=r.team_id " +
       "WHERE tm.captain_id=? OR EXISTS (" +
-      "SELECT 1 FROM team_roster tr JOIN players p ON p.id=tr.player_id AND p.team_id=tr.team_id " +
-      "WHERE tr.team_id=tm.id AND p.user_id=? AND tr.left_at IS NULL AND p.archived_at IS NULL) " +
+      "SELECT 1 FROM tournament_registration_roster rr JOIN players p ON p.id=rr.player_id " +
+      "WHERE rr.registration_id=r.id AND p.user_id=?) " +
       "ORDER BY COALESCE(t.starts_at,r.submitted_at) DESC,r.submitted_at DESC LIMIT 100"
     ).bind(auth.user.id, auth.user.id).all();
     return json({ data: results || [] }, 200, { "Cache-Control": "no-store, private" });
