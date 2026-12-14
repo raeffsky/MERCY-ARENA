@@ -325,3 +325,43 @@ test('featured tournament prize displays the selected currency instead of a fixe
   await expect(card.locator('.ma-prize')).toContainText('1500 алмазов');
   await expect(card.locator('.ma-prize iconify-icon')).toHaveAttribute('icon', 'mdi:diamond-stone');
 });
+
+
+test('home news card opens the real events feed, not the seasons page', async ({ page }) => {
+  await page.route('**/api/v1/me', route => route.fulfill({ json: {
+    authenticated: false, account: null, roles: [], access: 'guest'
+  } }));
+  await page.route('**/api/v1/seasons**', route => route.fulfill({ json: { data: [{
+    id: 12, title: 'MERCY SEASON ONE', season_number: 1, status: 'active'
+  }] } }));
+  await page.route('**/api/v1/tournaments**', route => route.fulfill({ json: { data: [{
+    id: 781, title: 'MERCY EVENT CUP', status: 'published', tier: 'T3',
+    starts_at: '2026-12-20T12:00:00Z', format: 'single_elimination'
+  }] } }));
+  await page.route('**/api/v1/matches**', route => route.fulfill({ json: { data: [] } }));
+  await page.route('**/api/v1/teams**', route => route.fulfill({ json: { data: [] } }));
+  await page.route('**/api/v1/circuit/ranking**', route => route.fulfill({ json: { data: [] } }));
+
+  await page.goto('/#/home');
+  await expect(page.locator('#homeArenaNews')).toHaveAttribute('href', '#/events');
+  await page.locator('#homeArenaNews').click();
+  await expect(page).toHaveURL(/#\/events$/);
+  await expect(page.locator('#eventsFeed')).toContainText('MERCY EVENT CUP');
+  await expect(page.locator('#eventsFeed')).toContainText('MERCY SEASON ONE');
+});
+
+test('closed tournament remains readable but has no application action', async ({ page }) => {
+  await page.route('**/api/v1/tournaments?id=783', route => route.fulfill({ json: { data: [{
+    id: 783, title: 'MERCY CLOSED CUP', description: 'Соревнование доступно для просмотра.',
+    status: 'published', format: 'single_elimination',
+    registration_open_at: '2026-12-01T10:00:00Z',
+    registration_close_at: '2026-12-02T10:00:00Z',
+    tier: 'T3', registered_teams_list: []
+  }] } }));
+  await page.route('**/api/v1/matches?tournament_id=783', route => route.fulfill({ json: { data: [] } }));
+
+  await page.goto('/#/tournament/783');
+  await expect(page.locator('#tournamentTabContent')).toContainText('Соревнование доступно для просмотра.');
+  await expect(page.locator('#openTournamentApplication')).toHaveCount(0);
+  await expect(page.locator('[data-tournament-tab="overview"]')).toHaveClass(/active/);
+});
