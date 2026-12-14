@@ -5,19 +5,24 @@ import { advanceWinner, completeTournamentIfReady, finalizeCircuitTournament, pr
 import { prepareMatchCorrectionCascade } from "./_lib/match-correction-cascade.mjs";
 
 const TABLES = {
-  tournaments: { table: "tournaments", fields: ["title","description","game","region","format","status","max_teams","registration_open_at","registration_close_at","starts_at","ends_at","checkin_required","checkin_open_at","checkin_close_at","rules_url","season_id","organizer_id","prize_pool","poster_url","stream_url"] },
+  tournaments: { table: "tournaments", fields: ["title","description","game","region","format","status","max_teams","registration_open_at","registration_close_at","starts_at","ends_at","checkin_required","checkin_open_at","checkin_close_at","rules_url","season_id","organizer_id","prize_pool","prize_currency","tier","poster_url","stream_url"] },
   teams: { table: "teams", fields: ["name","tag","logo_url","region","status"] },
   players: { table: "players", fields: ["game_id","nickname","role","region","profile_status"] },
   matches: { table: "matches", fields: ["tournament_id","round_number","bracket","match_number","scheduled_at","status","team_a_id","team_b_id","score_a","score_b","winner_team_id"] },
-  seasons: { table: "seasons", fields: ["id","title","season_number","starts_at","ends_at","status","image_url"] }
+  seasons: { table: "seasons", fields: ["id","title","season_number","starts_at","ends_at","status","image_url"] },
+  news: { table: "news_posts", fields: ["title","summary","body","cover_url","category","status","published_at"] }
 };
 const FORMATS = new Set(["single_elimination","double_elimination","round_robin"]);
+const PRIZE_CURRENCIES = new Set(["RUB","DIAMONDS"]);
+const TOURNAMENT_TIERS = new Set(["T1","T2","T3"]);
+const NEWS_CATEGORIES = new Set(["announcement","tournament","result","platform"]);
 const STATUSES = {
   tournaments: new Set(["draft","published","active","completed","cancelled"]),
   teams: new Set(["active","inactive","dissolved"]),
   players: new Set(["pending","approved","rejected"]),
   matches: new Set(["scheduled","in_progress","completed","cancelled","postponed"]),
-  seasons: new Set(["planning","active","completed","cancelled"])
+  seasons: new Set(["planning","active","completed","cancelled"]),
+  news: new Set(["draft","published","archived"])
 };
 const now = () => new Date().toISOString();
 
@@ -34,8 +39,8 @@ function bad(message, status = 400) {
   return json({ error: { code: "INVALID_REQUEST", message } }, status);
 }
 function cleanValue(field, value) {
-  const integerFields = new Set(["id","max_teams","round_number","match_number","score_a","score_b","season_number","organizer_id","checkin_required"]);
-  const nullableFields = new Set(["description","region","logo_url","poster_url","stream_url","image_url","prize_pool","captain_id","organizer_id","max_teams","registration_open_at","registration_close_at","starts_at","ends_at","checkin_open_at","checkin_close_at","rules_url","season_id","role","team_id","scheduled_at","team_a_id","team_b_id","score_a","score_b","winner_team_id"]);
+  const integerFields = new Set(["id","prize_pool","max_teams","round_number","match_number","score_a","score_b","season_number","organizer_id","checkin_required"]);
+  const nullableFields = new Set(["description","cover_url","region","logo_url","poster_url","stream_url","image_url","prize_pool","captain_id","organizer_id","max_teams","registration_open_at","registration_close_at","starts_at","ends_at","checkin_open_at","checkin_close_at","rules_url","season_id","role","team_id","scheduled_at","team_a_id","team_b_id","score_a","score_b","winner_team_id"]);
   if (value === "" && nullableFields.has(field)) return null;
   if (integerFields.has(field)) {
     if (value === null && nullableFields.has(field)) return null;
@@ -75,7 +80,7 @@ export async function onRequestGet({ request, env }) {
   if (resource === "tournament_staff") {
     const tournamentId = String(new URL(request.url).searchParams.get("tournament_id") || "").trim();
     if (!/^\d+$/.test(tournamentId)) return bad("Укажи корректный ID турнира.");
-    const { results } = await env.DB.prepare("SELECT s.tournament_id,s.user_id,s.staff_role,s.granted_at,u.email,u.display_name FROM tournament_staff s JOIN users u ON u.id=s.user_id WHERE s.tournament_id=? ORDER BY CASE s.staff_role WHEN 'admin' THEN 0 WHEN 'organizer' THEN 1 WHEN 'referee' THEN 2 ELSE 3 END,u.email COLLATE NOCASE").bind(tournamentId).all();
+    const { results } = await env.DB.prepare("SELECT s.tournament_id,s.user_id,s.staff_role,s.granted_at,u.email,u.display_name FROM tournament_staff s JOIN users u ON u.id=s.user_id WHERE s.tournament_id=? ORDER BY CASE s.staff_role WHEN 'admin' THEN 0 WHEN 'organizer' THEN 1 WHEN 'referee' THEN 2 WHEN 'commentator' THEN 3 ELSE 4 END,u.email COLLATE NOCASE").bind(tournamentId).all();
     return json({ data: results || [] });
   }
   if (resource === "users") {
@@ -122,7 +127,7 @@ export async function onRequestPost({ request, env }) {
       const enabled = data.enabled, staffRole = String(data.staff_role || "");
       if (!tournamentId || !/^\d+$/.test(tournamentId) || !userId) return bad("Укажи турнир и аккаунт.");
       if (typeof enabled !== "boolean") return bad("Укажи, нужно ли выдать или отозвать доступ.");
-      if (enabled && !["organizer","admin","referee","observer"].includes(staffRole)) return bad("Некорректная роль персонала турнира.");
+      if (enabled && !["organizer","admin","referee","observer","commentator"].includes(staffRole)) return bad("Некорректная роль персонала турнира.");
       const tournament = await env.DB.prepare("SELECT id FROM tournaments WHERE id=? LIMIT 1").bind(tournamentId).first();
       if (!tournament) return bad("Турнир не найден.",404);
       const target = await env.DB.prepare("SELECT id,email FROM users WHERE id=? LIMIT 1").bind(userId).first();
@@ -137,10 +142,13 @@ export async function onRequestPost({ request, env }) {
       const after = enabled ? {tournament_id:tournamentId,user_id:userId,staff_role:staffRole} : null;
       if (JSON.stringify(before || null) !== JSON.stringify(after)) {
         await audit(env.DB,auth.user.id,enabled?"tournament_staff_granted":"tournament_staff_revoked","tournament_staff",tournamentId+":"+userId,before,after);
-        if (enabled && staffRole === "referee" && before?.staff_role !== "referee") {
+        if (enabled && ["referee","commentator"].includes(staffRole) && before?.staff_role !== staffRole) {
           const tournamentTitle = await env.DB.prepare("SELECT title FROM tournaments WHERE id=?").bind(tournamentId).first();
+          const isCommentator = staffRole === "commentator";
           await env.DB.prepare("INSERT INTO notifications (user_id,type,title,message,link,entity_type,entity_id) VALUES (?,?,?,?,?,'tournament',?)")
-            .bind(userId,"referee_assignment","Тебя назначили судьёй","Ты назначен судьёй турнира «"+(tournamentTitle?.title||"MERCY ARENA")+"». Открой судейский кабинет, чтобы увидеть свои матчи.","/referee.html",String(tournamentId)).run();
+            .bind(userId,isCommentator?"commentator_assignment":"referee_assignment",isCommentator?"Тебя назначили комментатором":"Тебя назначили судьёй",
+              (isCommentator?"Ты назначен комментатором":"Ты назначен судьёй")+" турнира «"+(tournamentTitle?.title||"MERCY ARENA")+"». Открой "+(isCommentator?"раздел трансляций":"судейский кабинет")+".",
+              isCommentator?"/#/broadcasts":"/referee.html",String(tournamentId)).run();
         }
       }
       return json({data:{tournament_id:tournamentId,user_id:userId,staff_role:enabled?staffRole:null,enabled}});
@@ -514,6 +522,15 @@ export async function onRequestPost({ request, env }) {
     const duplicate = await env.DB.prepare("SELECT id FROM seasons WHERE season_number=? AND (? IS NULL OR id!=?) LIMIT 1").bind(number, id == null ? null : String(id), id == null ? null : String(id)).first();
     if (duplicate) return bad("Этот номер сезона уже занят. Укажи другой номер.", 409);
   }
+  if (resource === "news") {
+    if (payload.category != null && !NEWS_CATEGORIES.has(payload.category)) return bad("Выбери категорию новости.");
+    if (payload.status === "published" && !payload.published_at) payload.published_at = now();
+    if (payload.title != null && payload.title.trim().length < 3) return bad("Заголовок новости должен содержать минимум 3 символа.");
+  }
+  if (resource === "tournaments") {
+    if (payload.prize_currency != null && !PRIZE_CURRENCIES.has(payload.prize_currency)) return bad("Выбери валюту призового фонда: рубли или алмазы.");
+    if (payload.tier != null && !TOURNAMENT_TIERS.has(payload.tier)) return bad("Выбери тир турнира T1, T2 или T3.");
+  }
   if (resource === "tournaments" && payload.season_id != null) {
     const season = await env.DB.prepare("SELECT id FROM seasons WHERE id=?").bind(payload.season_id).first();
     if (!season) return bad("Сезон с ID " + payload.season_id + " не найден. Сначала создайте сезон во вкладке «Сезоны» и укажите его реальный ID.");
@@ -598,8 +615,9 @@ export async function onRequestPost({ request, env }) {
   }
   const required = {
     tournaments:["title","format"], teams:["name","tag"], players:["user_id","game_id","nickname"],
-    matches:["tournament_id","round_number","match_number"], seasons:["title","season_number","starts_at","ends_at"]
+    matches:["tournament_id","round_number","match_number"], seasons:["title","season_number","starts_at","ends_at"], news:["title","summary","category","status"]
   }[resource];
+  if (resource === "news" && action === "create") { payload.created_at = now(); payload.updated_at = now(); }
   if (action === "create") {
     const missing = required.find((field) => !(field in payload) || payload[field] === null || payload[field] === "");
     if (missing) return bad("Заполните обязательное поле: " + missing);
@@ -616,6 +634,7 @@ export async function onRequestPost({ request, env }) {
   if (!recordId || !Object.keys(payload).length) return bad("Укажите ID и поля для изменения.");
   const before = await getById(env.DB, config.table, recordId);
   if (!before) return bad("Запись не найдена.", 404);
+  if (resource === "news" && payload.status === "published" && !payload.published_at) payload.published_at = before.published_at || now();
   if (resource === "tournaments" && (payload.status === "published" || payload.status === "active") && !before.published_at) payload.published_at = now();
   if (resource === "matches" && (payload.status === "completed" || before.status === "completed")) {
     if (before.status === "completed") {

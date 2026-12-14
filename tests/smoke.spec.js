@@ -39,6 +39,7 @@ test.describe('MERCY ARENA public shell', () => {
   test('homepage upcoming matches open their match room in one tap', async ({ page }) => {
     await page.route('**/api/v1/seasons**', route => route.fulfill({ json: { data: [] } }));
     await page.route('**/api/v1/tournaments**', route => route.fulfill({ json: { data: [] } }));
+    await page.route('**/api/v1/news**', route => route.fulfill({ json: { data: [] } }));
     await page.route('**/api/v1/matches**', route => route.fulfill({ json: { data: [
       { id: 902, tournament_id: 72, status: 'scheduled', scheduled_at: '2026-11-21T18:00:00Z',
         team_a_id: 21, team_b_id: 22, team_a_name: 'RAEFFSKY CORE', team_b_name: 'NOVA FIVE' }
@@ -51,6 +52,62 @@ test.describe('MERCY ARENA public shell', () => {
     await expect(row).toContainText('RAEFFSKY CORE');
     await expect(row).toContainText('NOVA FIVE');
     await expect(row).toHaveAttribute('href', '/match.html?id=902');
+  });
+
+  test('homepage presents upcoming matches immediately after upcoming tournaments and routes news correctly', async ({ page }) => {
+    await page.route('**/api/v1/me', route => route.fulfill({ json: { authenticated: false, account: null, roles: [], access: 'guest' } }));
+    await page.route('**/api/v1/seasons**', route => route.fulfill({ json: { data: [] } }));
+    await page.route('**/api/v1/tournaments**', route => route.fulfill({ json: { data: [] } }));
+    await page.route('**/api/v1/matches**', route => route.fulfill({ json: { data: [] } }));
+    await page.route('**/api/v1/teams**', route => route.fulfill({ json: { data: [] } }));
+    await page.route('**/api/v1/circuit/ranking**', route => route.fulfill({ json: { data: [] } }));
+    await page.goto('/#/home');
+    const order = await page.locator('#app').evaluate(root => {
+      const tournaments = root.querySelector('#homeFeaturedTournaments')?.closest('section');
+      const matches = root.querySelector('#homeMatches')?.closest('section');
+      return tournaments && matches ? tournaments.compareDocumentPosition(matches) : 0;
+    });
+    expect(order & 4).toBeTruthy();
+    await page.locator('#homeArenaNews').click();
+    await expect(page).toHaveURL(/#\/news$/);
+    await expect(page.locator('#app')).toContainText('НОВОСТИ И СОБЫТИЯ');
+  });
+
+  test('newsroom lists published posts and opens a full article', async ({ page }) => {
+    await page.route('**/api/v1/news?limit=100', route => route.fulfill({ json: { data: [{
+      id: 501, title: 'MERCY ARENA OPEN CUP', summary: 'Регистрация на первый турнир платформы.',
+      body: 'Открываем регистрацию. Следи за расписанием и результатами.',
+      category: 'tournament', cover_url: null, published_at: '2026-12-14T10:00:00Z'
+    }] } }));
+    await page.route('**/api/v1/news?id=501', route => route.fulfill({ json: { data: [{
+      id: 501, title: 'MERCY ARENA OPEN CUP', summary: 'Регистрация на первый турнир платформы.',
+      body: 'Открываем регистрацию. Следи за расписанием и результатами.',
+      category: 'tournament', cover_url: null, published_at: '2026-12-14T10:00:00Z'
+    }] } }));
+    await page.route('**/api/v1/tournaments?limit=100', route => route.fulfill({ json: { data: [] } }));
+    await page.route('**/api/v1/seasons?limit=100', route => route.fulfill({ json: { data: [] } }));
+    await page.goto('/#/news');
+    await expect(page.locator('#newsFeed')).toContainText('MERCY ARENA OPEN CUP');
+    await page.locator('#newsFeed a[href="#/news/501"]').click();
+    await expect(page).toHaveURL(/#\/news\/501$/);
+    await expect(page.locator('#newsFeed')).toContainText('Открываем регистрацию.');
+    await expect(page.locator('#newsFeed')).toContainText('Все новости');
+  });
+
+  test('closed tournament opens its overview instead of participation instructions', async ({ page }) => {
+    await page.route('**/api/v1/tournaments?id=7788', route => route.fulfill({ json: { data: [{
+      id: 7788, title: 'Closed Cup', description: 'Public tournament overview.', format: 'single_elimination',
+      status: 'published', registration_close_at: '2020-01-01T00:00:00Z', prize_pool: '5000',
+      prize_currency: 'RUB', tier: 'T3', registered_teams_list: [], occupied_slots: 0
+    }] } }));
+    await page.route('**/api/v1/matches?tournament_id=7788', route => route.fulfill({ json: { data: [] } }));
+    await page.goto('/#/tournament/7788');
+    await expect(page.locator('[data-tournament-tab="overview"]')).toHaveClass(/active/);
+    await expect(page.locator('[data-tournament-tab="how"]')).toHaveCount(0);
+    await expect(page.locator('#tournamentTabContent')).toContainText('Public tournament overview.');
+    await expect(page.locator('#tournamentApplyMount')).toBeEmpty();
+    await expect(page.locator('.tournament-facts')).toContainText('T3');
+    await expect(page.locator('.tournament-facts')).toContainText('5000 ₽');
   });
 
   test('match bracket cards show context and open the dedicated match room', async ({ page }) => {
@@ -184,7 +241,7 @@ test.describe('MERCY ARENA public shell', () => {
     await expect(page.locator('#homePersonalCenter')).toBeVisible();
     await expect(page.locator('#homePersonalCenter')).toContainText('PendingPlayer');
     await expect(page.locator('#homePersonalCenter')).toContainText('отправлен на проверку');
-    await expect(page.getByRole('link', { name: 'Мой профиль' })).toBeVisible();
+    await expect(page.locator('#homePersonalCenter a[href="#/my-profile"]')).toBeVisible();
   });
 
   test('player account exposes logout and clears the session', async ({ page }) => {
@@ -230,6 +287,10 @@ test.describe('MERCY ARENA public shell', () => {
     await expect(page.locator('#profileBpr')).toHaveText('9');
     await expect(page.locator('#profileLevel')).toHaveText('27');
     await expect(page.locator('#profileKda')).toHaveText('75%');
+    await expect(page.locator('#profileContent')).toContainText('Поражения');
+    await expect(page.locator('#profileContent')).toContainText('Игровая статистика MLBB пока не подключена');
+    await page.locator('[data-profile-tab="achievements"]').click();
+    await expect(page.locator('#profileContent')).toContainText('Сильная серия');
     await page.locator('[data-profile-tab="history"]').click();
     await expect(page.locator('.profile-match-row')).toContainText('Team B');
     await expect(page.locator('.profile-match-row')).toContainText('2 : 0');

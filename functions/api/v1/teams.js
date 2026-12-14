@@ -65,5 +65,38 @@ export async function onRequestPost({ request, env }) {
     return json({ error: { code: "TEAM_CREATE_FAILED", message: "Не удалось создать команду. Попробуй ещё раз." } }, 500);
   }
 }
-export function onRequestPut() { return methodNotAllowed("GET, POST"); }
-export function onRequestDelete() { return methodNotAllowed("GET, POST"); }
+export async function onRequestPut({request,env}) {
+  if(!env.DB)return databaseUnavailable();
+  if(!request.headers.get("origin")||!sameOrigin(request,env))return json({error:{code:"ORIGIN_REJECTED",message:"Запрос отклонён."}},403);
+  const auth=await getSessionUser(request,env);
+  if(auth.error)return auth.error;
+  if(!auth.user)return json({error:{code:"UNAUTHORIZED",message:"Войди в аккаунт."}},401);
+  let body;
+  try{body=await request.json()}catch{return json({error:{code:"INVALID_JSON",message:"Некорректные данные команды."}},400)}
+  const teamId=String(body.team_id||"").trim();
+  if(!/^\d+$/.test(teamId))return json({error:{code:"INVALID_TEAM",message:"Укажи корректную команду."}},400);
+  const before=await env.DB.prepare("SELECT id,name,tag,logo_url,region,captain_id FROM teams WHERE id=? AND status='active' AND archived_at IS NULL").bind(teamId).first();
+  if(!before)return json({error:{code:"TEAM_NOT_FOUND",message:"Команда не найдена."}},404);
+  if(String(before.captain_id)!==String(auth.user.id))return json({error:{code:"CAPTAIN_REQUIRED",message:"Изменять данные команды может только капитан."}},403);
+  const name=String(body.name??before.name).trim().slice(0,40);
+  const tag=String(body.tag??before.tag).trim().toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);
+  const region=String(body.region??before.region??"").trim().slice(0,80);
+  const logoUrl=String(body.logo_url??before.logo_url??"").trim();
+  if(name.length<3||tag.length<2)return json({error:{code:"INVALID_TEAM",message:"Название должно содержать от 3 символов, тег от 2 до 5 латинских букв или цифр."}},400);
+  if(logoUrl){try{const url=new URL(logoUrl);if(url.protocol!=="https:")throw new Error("invalid")}catch{return json({error:{code:"INVALID_LOGO_URL",message:"Ссылка на логотип должна начинаться с HTTPS."}},400)}}
+  const timestamp=new Date().toISOString();
+  try{
+    const write=await env.DB.prepare("UPDATE teams SET name=?,tag=?,logo_url=?,region=?,updated_at=? WHERE id=? AND captain_id=? AND status='active' AND archived_at IS NULL")
+      .bind(name,tag,logoUrl||null,region||null,timestamp,teamId,auth.user.id).run();
+    if(!write.meta?.changes)return json({error:{code:"TEAM_CHANGED",message:"Команда уже изменилась. Обнови страницу."}},409);
+    const after={id:teamId,name,tag,logo_url:logoUrl||null,region:region||null};
+    await env.DB.prepare("INSERT INTO audit_events (id,actor_id,action,entity_type,entity_id,before_json,after_json) VALUES (?,?,'team_profile_updated','team',?,?,?)")
+      .bind(await createAuditEventId(env.DB),auth.user.id,teamId,JSON.stringify(before),JSON.stringify(after)).run();
+    return json({data:after});
+  }catch(error){
+    if(/UNIQUE constraint failed/i.test(String(error.message)))return json({error:{code:"TEAM_TAG_TAKEN",message:"Этот тег уже занят. Выбери другой."}},409);
+    console.error("Team update failed:",error);
+    return json({error:{code:"TEAM_UPDATE_FAILED",message:"Не удалось сохранить данные команды."}},500);
+  }
+}
+export function onRequestDelete() { return methodNotAllowed("GET, POST, PUT"); }
