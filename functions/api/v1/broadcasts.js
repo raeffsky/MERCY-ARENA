@@ -101,7 +101,7 @@ export async function onRequestPost({request,env}){
       const id=Number(inserted.meta?.last_row_id);
       await env.DB.prepare("INSERT INTO audit_events (id,actor_id,action,entity_type,entity_id,after_json) VALUES (?,?,'broadcast_created','broadcast',?,?)")
         .bind(await createAuditEventId(env.DB),auth.user.id,String(id),JSON.stringify({tournament_id:tournamentId,title,platform,status:"scheduled",commentator_user_id:commentatorId})).run();
-      if(commentatorId)await env.DB.prepare("INSERT INTO notifications (user_id,type,title,message,link,entity_type,entity_id) VALUES (?,'broadcast_assignment','Тебя назначили комментатором','Тебе назначили эфир «'+title+'». Открой раздел трансляций.','/#/broadcasts','broadcast',?)").bind(commentatorId,String(id)).run();
+      if(commentatorId)await env.DB.prepare("INSERT INTO notifications (user_id,type,title,message,link,entity_type,entity_id) VALUES (?,'broadcast_assignment','Тебя назначили комментатором',?,'/#/broadcasts','broadcast',?)").bind(commentatorId,"Тебе назначили эфир «"+title+"». Открой раздел трансляций.",String(id)).run();
       return json({data:{id,tournament_id:tournamentId,title,platform,stream_url:streamUrl,scheduled_at:scheduledAt,status:"scheduled",commentator_user_id:commentatorId}},201);
     }
     if(action==="update"){
@@ -131,6 +131,7 @@ export async function onRequestPost({request,env}){
       const timestamp=now();
       await env.DB.prepare("UPDATE tournament_broadcasts SET title=?,platform=?,stream_url=?,scheduled_at=?,status=?,commentator_user_id=?,updated_at=? WHERE id=?")
         .bind(title,platform,streamUrl,scheduledAt,status,commentatorId,timestamp,id).run();
+      if(commentatorId&&String(commentatorId)!==String(before.commentator_user_id||""))await env.DB.prepare("INSERT INTO notifications (user_id,type,title,message,link,entity_type,entity_id) VALUES (?,'broadcast_assignment','Тебя назначили комментатором',?,'/#/broadcasts','broadcast',?)").bind(commentatorId,"Тебе назначили эфир «"+title+"». Открой раздел трансляций.",String(id)).run();
       await env.DB.prepare("INSERT INTO audit_events (id,actor_id,action,entity_type,entity_id,before_json,after_json) VALUES (?,?,'broadcast_updated','broadcast',?,?,?)")
         .bind(await createAuditEventId(env.DB),auth.user.id,String(id),JSON.stringify({status:before.status,stream_url:before.stream_url}),JSON.stringify({status,stream_url:streamUrl})).run();
       return json({data:{id,tournament_id:before.tournament_id,title,platform,stream_url:streamUrl,scheduled_at:scheduledAt,status,commentator_user_id:commentatorId}});
