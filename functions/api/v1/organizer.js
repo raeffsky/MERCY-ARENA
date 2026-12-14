@@ -140,7 +140,7 @@ export async function onRequestPost({request,env}) {
       const tier=String(data.tier??before.tier??"T3");
       const prizePool=String(data.prize_pool??before.prize_pool??"").trim();
       const prizeCurrency=String(data.prize_currency??before.prize_currency??"");
-      const prizeWasEdited=Object.prototype.hasOwnProperty.call(data,"prize_pool")||Object.prototype.hasOwnProperty.call(data,"prize_currency");
+      const prizeWasEdited=(Object.prototype.hasOwnProperty.call(data,"prize_pool")&&String(data.prize_pool??"").trim()!==String(before.prize_pool??"").trim())||(Object.prototype.hasOwnProperty.call(data,"prize_currency")&&String(data.prize_currency||"")!=="");
       if(!TIERS.has(tier))return fail("INVALID_TIER","Выбери тир турнира: T1, T2 или T3.");
       if(!validPrizeAmount(prizePool)||(prizePool&&prizeWasEdited&&!PRIZE_CURRENCIES.has(prizeCurrency)))return fail("INVALID_PRIZE","Укажи корректный призовой фонд и выбери валюту.");
       const maxValue=Object.prototype.hasOwnProperty.call(data,"max_teams")?data.max_teams:before.max_teams;
