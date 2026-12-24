@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090612">
+<meta name="description" content="Fanny Training — персональная тренировка Фанни в Mobile Legends: Bang Bang.">
+<title>FANNY TRAINING — Personal Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#090612;--panel:#120d20;--panel2:#181129;--line:#302440;--muted:#a59ab5;--text:#f7f2ff;--purple:#a855f7;--pink:#d946ef;--soft:#241638;--green:#73e0b0;--yellow:#f6cb74;--danger:#ff8295}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#5b218b33,transparent 36%),var(--bg);color:var(--text);font-family:Manrope,Arial,sans-serif}button,input,textarea{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}.app{max-width:1180px;margin:auto;padding:0 20px 100px}.top{height:74px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff15;position:sticky;top:0;z-index:20;background:#090612eF;backdrop-filter:blur(16px);margin:0 -20px;padding:0 20px}.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#c084fc,#6b21a8);display:grid;place-items:center;box-shadow:0 0 25px #a855f744;font:900 25px 'Barlow Condensed';color:white}.brand b{font:900 22px 'Barlow Condensed';letter-spacing:1.6px}.brand small{display:block;color:var(--muted);font-size:8px;letter-spacing:2.4px;margin-top:1px}.top-status{font-size:9px;color:var(--green);letter-spacing:1.2px;font-weight:800}.hero{padding:42px 0 28px;display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:stretch}.eyebrow{font-size:9px;font-weight:900;letter-spacing:2.5px;color:#c084fc}.hero h1{font:900 clamp(54px,8vw,92px)/.82 'Barlow Condensed';letter-spacing:-1px;margin:17px 0 18px}.hero h1 span{display:block;color:transparent;-webkit-text-stroke:1px #c084fc}.hero p{color:#b9aec8;font-size:12px;line-height:1.8;max-width:570px;margin:0}.hero-panel{background:linear-gradient(145deg,#211333,#120d20 65%);border:1px solid #7e3ab455;border-radius:22px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;min-height:210px;position:relative;overflow:hidden}.hero-panel:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #c084fc33;border-radius:50%;right:-55px;top:-60px;box-shadow:0 0 0 24px #c084fc0c,0 0 0 50px #c084fc08}.hero-panel>*{position:relative;z-index:1}.panel-label{font-size:9px;letter-spacing:1.7px;color:#c4b5fd;font-weight:800}.hero-time{font:900 52px 'Barlow Condensed';font-variant-numeric:tabular-nums;margin:10px 0}.timer-actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);border-radius:11px;padding:11px 15px;background:#1a1228;color:var(--text);font-size:10px;font-weight:900;letter-spacing:.7px}.btn.primary{background:linear-gradient(120deg,#a855f7,#7c3aed);border-color:transparent;box-shadow:0 7px 25px #9333ea33}.btn.ghost{background:#ffffff08}.btn:disabled{opacity:.35;cursor:not-allowed}.section{padding:22px 0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:15px}.section-head h2{font:800 32px 'Barlow Condensed';margin:5px 0 0}.section-head p{font-size:10px;color:var(--muted);margin:0;max-width:420px;line-height:1.7}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px}.stat strong{font:800 29px 'Barlow Condensed';display:block}.stat span{font-size:8px;letter-spacing:1.3px;color:var(--muted);font-weight:800}.stat em{font-size:9px;color:#c084fc;font-style:normal}.tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 12px;scrollbar-width:none}.tabs button{white-space:nowrap;border:1px solid var(--line);background:#100b1b;color:#b9aec8;border-radius:999px;padding:9px 13px;font-size:9px;font-weight:900;letter-spacing:.6px}.tabs button.active{background:#7c3aed2b;border-color:#a855f7;color:#e9d5ff}.workout-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.exercise{background:linear-gradient(145deg,#171025,#100b1a);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;gap:13px;align-items:flex-start;transition:.18s}.exercise.done{border-color:#73e0b077;background:linear-gradient(145deg,#10221f,#100b1a)}.exercise-icon{width:42px;height:42px;flex:none;border-radius:12px;background:#a855f71c;color:#d8b4fe;display:grid;place-items:center;font:800 19px 'Barlow Condensed'}.exercise-main{min-width:0;flex:1}.exercise-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.exercise h3{font-size:12px;margin:0 0 5px}.exercise p{font-size:9px;line-height:1.7;color:var(--muted);margin:0}.exercise-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.chip{font-size:8px;color:#d8b4fe;background:#a855f71c;border-radius:6px;padding:5px 7px;font-weight:800}.check{width:27px;height:27px;border:1px solid #57416e;border-radius:8px;background:#100b1b;color:transparent;display:grid;place-items:center;flex:none}.done .check{background:#1d6b55;border-color:#73e0b0;color:#eafff6}.progress-wrap{background:#1a1228;height:7px;border-radius:9px;overflow:hidden;margin-top:12px}.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#9333ea,#d946ef);border-radius:9px;transition:width .2s}.progress-caption{display:flex;justify-content:space-between;color:var(--muted);font-size:9px;margin-top:7px}.routine{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px}.routine-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #ffffff10}.routine-row:last-child{border:0}.routine-num{width:28px;height:28px;border-radius:9px;background:#a855f71b;color:#d8b4fe;display:grid;place-items:center;font:800 15px 'Barlow Condensed';flex:none}.routine-row div{flex:1}.routine-row b{font-size:10px}.routine-row small{display:block;color:var(--muted);font-size:9px;margin-top:3px}.routine-row strong{font:700 15px 'Barlow Condensed';color:#d8b4fe;white-space:nowrap}.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.field{background:#100b1b;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text);width:100%;outline:none;font-size:11px}.field:focus{border-color:#a855f7}.field-label{font-size:8px;color:var(--muted);font-weight:900;letter-spacing:1.1px;display:block;margin:0 0 7px}.field-wrap{min-width:0}.notes{min-height:90px;resize:vertical}.history{display:grid;gap:8px}.history-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.history-item b{font-size:10px}.history-item small{display:block;color:var(--muted);font-size:8px;margin-top:4px}.history-item strong{font:800 20px 'Barlow Condensed';color:#d8b4fe;white-space:nowrap}.empty{border:1px dashed #57416e;border-radius:14px;padding:20px;text-align:center;color:var(--muted);font-size:10px;line-height:1.7}.footnote{font-size:9px;color:#877b98;line-height:1.7;padding:15px 0;border-top:1px solid #ffffff12;margin-top:22px}.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#241638;border:1px solid #a855f7;color:#f3e8ff;padding:11px 16px;border-radius:12px;font-size:10px;font-weight:800;z-index:40;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}.hidden{display:none!important}
+@media(max-width:720px){.hero{grid-template-columns:1fr;padding-top:30px}.hero-panel{min-height:190px}.stats{grid-template-columns:repeat(2,1fr)}.workout-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr 1fr}.section-head{align-items:flex-start;flex-direction:column}.section-head p{max-width:none}}
+@media(max-width:420px){.app{padding-left:14px;padding-right:14px}.top{margin:0 -14px;padding:0 14px}.top-status{font-size:8px}.brand b{font-size:19px}.hero h1{font-size:59px}.form-grid{grid-template-columns:1fr}.timer-actions .btn{flex:1}.stat{padding:13px}.stat strong{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="brand"><div class="brand-mark">F</div><div><b>FANNY TRAINING</b><small>PERSONAL TRAINING SYSTEM</small></div></div><div class="top-status">● LOCAL SAVE ENABLED</div></header>
+<main>
+<section class="hero">
+<div><div class="eyebrow">MOBILE LEGENDS · HERO BOOTCAMP</div><h1>CONTROL THE <span>CABLES.</span></h1><p>Персональная тренировочная система Фанни. Отрабатывай точность тросов, скорость связок, контроль камеры и реакцию. Отмечай выполненные упражнения и следи за прогрессом.</p></div>
+<div class="hero-panel"><div><div class="panel-label">ТЕКУЩАЯ ТРЕНИРОВКА</div><div class="hero-time" id="timer">00:00:00</div><div class="panel-label" id="timerState">ТАЙМЕР ОСТАНОВЛЕН</div></div><div class="timer-actions"><button class="btn primary" id="startTimer">▶ НАЧАТЬ</button><button class="btn ghost" id="pauseTimer" disabled>Ⅱ ПАУЗА</button><button class="btn ghost" id="resetTimer">СБРОС</button><button class="btn ghost" id="finishTimer">ЗАВЕРШИТЬ</button></div></div>
+</section>
+<section class="section">
+<div class="section-head"><div><div class="eyebrow">YOUR PROGRESS</div><h2>СТАТИСТИКА</h2></div><p>Данные сохраняются на этом устройстве. После закрытия страницы тренировка не пропадёт.</p></div>
+<div class="stats">
+<div class="stat"><strong id="statSessions">0</strong><span>ТРЕНИРОВОК</span><em>всего</em></div>
+<div class="stat"><strong id="statMinutes">0 мин</strong><span>ВРЕМЯ В ТРЕНИРОВКАХ</span><em>суммарно</em></div>
+<div class="stat"><strong id="statDrills">0</strong><span>УПРАЖНЕНИЙ</span><em>выполнено</em></div>
+<div class="stat"><strong id="statStreak">0</strong><span>ДНЕЙ ПОДРЯД</span><em>серия</em></div>
+</div>
+</section>
+<section class="section">
+<div class="section-head"><div><div class="eyebrow">TRAINING PROGRAM</div><h2>ПЛАН ТРЕНИРОВКИ</h2></div><p>Базовая сессия на 35–45 минут. Выбирай блоки по задаче, не пытайся сразу делать всё на максимальной скорости.</p></div>
+<div class="routine">
+<div class="routine-row"><span class="routine-num">01</span><div><b>Разминка пальцев и контроль</b><small>Разогреть кисть, стабилизировать свайпы и прицел</small></div><strong>5 мин</strong></div>
+<div class="routine-row"><span class="routine-num">02</span><div><b>Одиночный трос</b><small>Точность точки, угол подключения, чистый выход</small></div><strong>7 мин</strong></div>
+<div class="routine-row"><span class="routine-num">03</span><div><b>Double / Triple Cable</b><small>Связки из двух и трёх направлений</small></div><strong>10 мин</strong></div>
+<div class="routine-row"><span class="routine-num">04</span><div><b>Развороты и свободные маршруты</b><small>Смена вектора, контроль камеры, непрерывное движение</small></div><strong>8 мин</strong></div>
+<div class="routine-row"><span class="routine-num">05</span><div><b>Комбо, пассивка и реакция</b><small>Вход в цель, урон, реакция на появление противника</small></div><strong>7 мин</strong></div>
+</div>
+</section>
+<section class="section" id="drills">
+<div class="section-head"><div><div class="eyebrow">PRACTICE MODULES</div><h2>УПРАЖНЕНИЯ</h2></div><p>Отмечай каждое упражнение после выполнения. Прогресс рассчитывается автоматически.</p></div>
+<div class="tabs" id="filters">
+<button class="active" data-filter="all">ВСЕ</button><button data-filter="warmup">РАЗМИНКА</button><button data-filter="cable">ТРОСЫ</button><button data-filter="control">КОНТРОЛЬ</button><button data-filter="combat">БОЙ</button><button data-filter="reaction">РЕАКЦИЯ</button>
+</div>
+<div class="progress-caption"><span>ПРОГРЕСС ТЕКУЩЕЙ СЕССИИ</span><b id="progressText">0 / 14</b></div><div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+<div class="workout-grid" id="exerciseList"></div>
+</section>
+<section class="section">
+<div class="section-head"><div><div class="eyebrow">PLAYER METRICS</div><h2>СТАТИСТИКА ИГРЫ</h2></div><p>Записывай результаты после рейтинга. Это поможет видеть связь между тренировками и стабильностью игры.</p></div>
+<div class="routine">
+<div class="form-grid">
+<div class="field-wrap"><label class="field-label" for="games">ВСЕГО ИГР НА ФАННИ</label><input class="field" id="games" type="number" min="0" placeholder="Например, 174"></div>
+<div class="field-wrap"><label class="field-label" for="wins">ПОБЕДЫ</label><input class="field" id="wins" type="number" min="0" placeholder="Например, 92"></div>
+<div class="field-wrap"><label class="field-label" for="wr">ВИНРЕЙТ, %</label><input class="field" id="wr" type="number" min="0" max="100" step=".1" placeholder="Автоматически"></div>
+</div>
+<div class="progress-caption"><span>ТЕКУЩИЙ WIN RATE</span><b id="wrSummary">—</b></div><div class="progress-wrap"><div class="progress-bar" id="wrBar"></div></div>
+<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn primary" id="saveStats">СОХРАНИТЬ СТАТИСТИКУ</button></div>
+</div>
+</section>
+<section class="section">
+<div class="section-head"><div><div class="eyebrow">SESSION LOG</div><h2>ИСТОРИЯ ТРЕНИРОВОК</h2></div><p>Последние завершённые сессии с длительностью и количеством упражнений.</p></div>
+<div class="history" id="history"><div class="empty">Пока нет завершённых тренировок. Запусти таймер и проведи первую сессию.</div></div>
+</section>
+<section class="section">
+<div class="section-head"><div><div class="eyebrow">SESSION NOTES</div><h2>ЗАМЕТКИ</h2></div><p>Записывай, что получилось, где срываются тросы и над чем работать в следующей сессии.</p></div>
+<textarea id="notes" class="field notes" placeholder="Например: двойной трос вправо получается стабильно, при развороте камера перелетает точку..."></textarea>
+<div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn ghost" id="saveNotes">СОХРАНИТЬ ЗАМЕТКИ</button></div>
+</section>
+</main>
+<div class="footnote">FANNY TRAINING · PERSONAL TRAINING SYSTEM<br>Таймер и прогресс работают локально на устройстве. Изображения упражнений и авторские схемы будут добавлены отдельным этапом, когда ты их пришлёшь.</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+const drills=[
+{id:'w1',cat:'warmup',icon:'01',name:'Разогрев пальцев',desc:'60 секунд лёгких движений по экрану: короткие свайпы влево, вправо, вверх и вниз. Без резких рывков.',dose:'2 подхода · 60 сек'},
+{id:'w2',cat:'warmup',icon:'02',name:'Точность свайпа',desc:'Проведи 10 коротких свайпов в заранее выбранные точки. Каждый раз возвращай палец в одну стартовую позицию.',dose:'3 × 10 повторений'},
+{id:'w3',cat:'warmup',icon:'03',name:'Камера и прицел',desc:'Переводи камеру между двумя стенами и удерживай прицел на выбранной точке перед нажатием навыка.',dose:'2 минуты'},
+{id:'c1',cat:'cable',icon:'04',name:'Одиночный трос',desc:'Подключайся к одной стене под разными углами. Следи за точкой попадания и траекторией выхода.',dose:'3 × 10 чистых тросов'},
+{id:'c2',cat:'cable',icon:'05',name:'Double Cable',desc:'Два последовательных троса в разных направлениях. Сначала медленно, затем сокращай паузу между нажатиями.',dose:'3 × 8 связок'},
+{id:'c3',cat:'cable',icon:'06',name:'Triple Cable',desc:'Три последовательных подключения. Планируй все три точки заранее и сохраняй контроль траектории.',dose:'3 × 5 связок'},
+{id:'c4',cat:'cable',icon:'07',name:'Быстрые повторные тросы',desc:'Повторяй двойные подключения на знакомом участке. Цель — одинаковая точность, а не случайная скорость.',dose:'2 × 60 секунд'},
+{id:'k1',cat:'control',icon:'08',name:'Разворот на 180°',desc:'Подключись к стене, затем измени направление и выйди в противоположную сторону без потери контроля камеры.',dose:'3 × 8 разворотов'},
+{id:'k2',cat:'control',icon:'09',name:'Смена направления',desc:'Чередуй левую и правую стены, заранее выбирая следующую точку. Не повторяй один и тот же угол автоматически.',dose:'3 минуты'},
+{id:'k3',cat:'control',icon:'10',name:'Свободный маршрут',desc:'Пройди непрерывный маршрут через несколько стен. Сохраняй обзор следующей точки и не цепляй лишние поверхности.',dose:'3 × 45 секунд'},
+{id:'b1',cat:'combat',icon:'11',name:'Трос → вход → ультимейт',desc:'Отработай подход к цели, точный вход и применение ультимейта по выбранному противнику. Следи за дистанцией.',dose:'10 повторений'},
+{id:'b2',cat:'combat',icon:'12',name:'Пассивка и базовая атака',desc:'Набирай стаки пассивки движением и тросами, затем правильно вкладывай усиленную базовую атаку в цель.',dose:'3 × 8 циклов'},
+{id:'r1',cat:'reaction',icon:'13',name:'Реакция на цель',desc:'Выбери случайную цель на тренировочной карте. Как только заметил её, наведи прицел и начни связку.',dose:'10 попыток'},
+{id:'r2',cat:'reaction',icon:'14',name:'Реакция + маршрут',desc:'Начни с движения между стенами, затем резко смени маршрут к выбранной цели. Сохраняй точность после переключения.',dose:'3 × 60 секунд'}
+];
+const $=id=>document.getElementById(id);
+let state={elapsed:0,running:false,lastStart:0,done:[],sessions:[],games:0,wins:0,wr:'',notes:''};
+try{const saved=JSON.parse(localStorage.getItem('fanny-training-v1')||'{}');state={...state,...saved};}catch{}
+let tick=null;
+const fmt=s=>{s=Math.max(0,Math.floor(s));const h=String(Math.floor(s/3600)).padStart(2,'0'),m=String(Math.floor(s%3600/60)).padStart(2,'0'),sec=String(s%60).padStart(2,'0');return h+':'+m+':'+sec};
+const elapsed=()=>state.elapsed+(state.running?Math.max(0,(Date.now()-state.lastStart)/1000):0);
+function persist(){try{localStorage.setItem('fanny-training-v1',JSON.stringify(state))}catch{}}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2100)}
+function drawTimer(){$('timer').textContent=fmt(elapsed());$('timerState').textContent=state.running?'ТРЕНИРОВКА ИДЁТ':'ТАЙМЕР ОСТАНОВЛЕН';$('startTimer').disabled=state.running;$('pauseTimer').disabled=!state.running}
+function start(){if(state.running)return;state.running=true;state.lastStart=Date.now();persist();drawTimer();tick=setInterval(drawTimer,250)}
+function pause(){if(!state.running)return;state.elapsed=elapsed();state.running=false;clearInterval(tick);persist();drawTimer()}
+function reset(){pause();state.elapsed=0;state.done=[];persist();renderDrills();drawTimer();toast('Текущая сессия сброшена')}
+function finish(){if(elapsed()<1&&!state.done.length){toast('Сначала запусти тренировку');return}pause();const duration=Math.round(state.elapsed);state.sessions.unshift({date:new Date().toISOString(),duration,done:state.done.length,total:drills.length});state.sessions=state.sessions.slice(0,40);state.elapsed=0;state.done=[];persist();renderAll();toast('Тренировка сохранена в истории')}
+function renderDrills(filter='all'){$('exerciseList').innerHTML='';drills.filter(d=>filter==='all'||d.cat===filter).forEach(d=>{const done=state.done.includes(d.id);const el=document.createElement('article');el.className='exercise'+(done?' done':'');el.innerHTML='<div class="exercise-icon">'+d.icon+'</div><div class="exercise-main"><div class="exercise-top"><div><h3>'+d.name+'</h3><p>'+d.desc+'</p></div><button class="check" aria-label="Отметить выполненным" data-id="'+d.id+'">✓</button></div><div class="exercise-meta"><span class="chip">'+d.dose+'</span></div></div>';el.querySelector('button').addEventListener('click',()=>toggle(d.id));$('exerciseList').appendChild(el)});const n=state.done.length;$('progressText').textContent=n+' / '+drills.length;$('progressBar').style.width=(n/drills.length*100)+'%'}
+function toggle(id){state.done=state.done.includes(id)?state.done.filter(x=>x!==id):[...state.done,id];persist();const active=document.querySelector('#filters button.active')?.dataset.filter||'all';renderDrills(active);renderStats()}
+function streak(){const days=[...new Set(state.sessions.map(s=>s.date.slice(0,10)))].sort().reverse();if(!days.length)return 0;let count=0,d=new Date();for(const day of days){const key=d.toISOString().slice(0,10);if(day===key){count++;d.setUTCDate(d.getUTCDate()-1)}else if(count===0){d.setUTCDate(d.getUTCDate()-1);if(day===d.toISOString().slice(0,10)){count++;d.setUTCDate(d.getUTCDate()-1)}else break}else break}return count}
+function renderStats(){$('statSessions').textContent=state.sessions.length;$('statMinutes').textContent=Math.round(state.sessions.reduce((a,s)=>a+s.duration,0)/60)+' мин';$('statDrills').textContent=state.sessions.reduce((a,s)=>a+s.done,0);$('statStreak').textContent=streak()}
+function renderHistory(){const box=$('history');if(!state.sessions.length){box.innerHTML='<div class="empty">Пока нет завершённых тренировок. Запусти таймер и проведи первую сессию.</div>';return}box.innerHTML=state.sessions.slice(0,12).map(s=>'<div class="history-item"><div><b>'+new Date(s.date).toLocaleDateString('ru-RU',{day:'2-digit',month:'long',year:'numeric'})+'</b><small>'+s.done+' из '+s.total+' упражнений выполнено</small></div><strong>'+fmt(s.duration)+'</strong></div>').join('')}
+function renderGame(){ $('games').value=state.games||'';$('wins').value=state.wins||'';$('wr').value=state.wr||'';const rate=state.games>0?Math.round((state.wins/state.games)*1000)/10:0;$('wrSummary').textContent=state.games>0?rate.toFixed(1)+'%':'—';$('wrBar').style.width=Math.min(100,rate)+'%'}
+function renderAll(){renderDrills();renderStats();renderHistory();renderGame();$('notes').value=state.notes||'';drawTimer()}
+$('startTimer').addEventListener('click',start);$('pauseTimer').addEventListener('click',pause);$('resetTimer').addEventListener('click',reset);$('finishTimer').addEventListener('click',finish);
+$('filters').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{$('filters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));renderDrills(b.dataset.filter)}));
+$('saveStats').addEventListener('click',()=>{const games=Math.max(0,Number($('games').value)||0),wins=Math.max(0,Number($('wins').value)||0);if(wins>games){toast('Побед не может быть больше общего числа игр');return}state.games=games;state.wins=wins;state.wr=games?(wins/games*100).toFixed(1):'';persist();renderGame();toast('Статистика сохранена')});
+$('saveNotes').addEventListener('click',()=>{state.notes=$('notes').value;persist();toast('Заметки сохранены')});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.running)drawTimer()});
+renderAll();if(state.running){state.running=false;state.elapsed=Number(state.elapsed)||0;persist();drawTimer()}
+})();
+</script>
+</body>
+</html>
