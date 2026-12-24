@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090612">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fanny Training">
 <meta name="description" content="Fanny Training — персональная тренировка Фанни в Mobile Legends: Bang Bang.">
 <title>FANNY TRAINING — Personal Training</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +24,7 @@
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="brand"><div class="brand-mark">F</div><div><b>FANNY TRAINING</b><small>PERSONAL TRAINING SYSTEM</small></div></div><div class="top-status">● LOCAL SAVE ENABLED</div></header>
+<header class="top"><div class="brand"><div class="brand-mark">F</div><div><b>FANNY TRAINING</b><small>PERSONAL TRAINING SYSTEM</small></div></div><div style="display:flex;align-items:center;gap:10px"><button class="btn primary" id="installApp" style="padding:8px 11px;font-size:9px;display:none">УСТАНОВИТЬ</button><div class="top-status">● LOCAL SAVE ENABLED</div></div></header>
 <main>
 <section class="hero">
 <div><div class="eyebrow">MOBILE LEGENDS · HERO BOOTCAMP</div><h1>CONTROL THE <span>CABLES.</span></h1><p>Персональная тренировочная система Фанни. Отрабатывай точность тросов, скорость связок, контроль камеры и реакцию. Отмечай выполненные упражнения и следи за прогрессом.</p></div>
@@ -121,6 +127,9 @@ $('saveNotes').addEventListener('click',()=>{state.notes=$('notes').value;persis
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.running)drawTimer()});
 renderAll();if(state.running){state.running=false;state.elapsed=Number(state.elapsed)||0;persist();drawTimer()}
 })();
+</script>
+<script>
+(()=>{let promptEvent=null;const b=document.getElementById("installApp");const standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;if(!standalone){b.style.display="block";b.textContent="УСТАНОВИТЬ"}else{b.style.display="none"}window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptEvent=e;b.style.display="block"});b.addEventListener("click",async()=>{if(promptEvent){promptEvent.prompt();await promptEvent.userChoice;promptEvent=null}else{alert("В Chrome открой меню ⋮ и выбери «Установить приложение» или «Добавить на главный экран».")}});window.addEventListener("appinstalled",()=>{b.style.display="none"});if("serviceWorker"in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.error))}})();
 </script>
 </body>
 </html>
